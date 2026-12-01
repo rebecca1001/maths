@@ -97,9 +97,9 @@ describe('screens (demo mode)', () => {
     expect($('acctPanel').hidden).toBe(true); $('gAcctBtn').click(); expect($('acctPanel').hidden).toBe(false);
     const head = $('tbl').querySelector('thead').textContent;
     expect(head).toMatch(/Student/); expect(head).toMatch(/Status/); expect(head).toMatch(/Rounds today/); expect(head).toMatch(/Rounds this week/); expect(head).not.toMatch(/Accuracy|Days|Trend/);
-    // only the four status words, ever
+    // only the three status words, ever
     const words = new Set([...$('tbl').querySelectorAll('.stag')].map((x) => x.textContent));
-    for (const w of words) expect(['Not playing', 'Needs help', 'On track', 'Flying']).toContain(w);
+    for (const w of words) expect(['Not playing', 'Needs help', 'On track']).toContain(w);
     // whole class: rounds per day, saved with the button, loads again next time
     expect(Number($('rdVal').value)).toBe(10);                           // default 10 the first time
     $('rdPlus').click(); $('rdPlus').click(); $('saveClass').click();
@@ -207,7 +207,7 @@ describe('streak message on a day with no school', () => {
 });
 
 import { groupOf as _groupOf, roundsThisWeek as _week, schoolDaysDone as _done } from '../src/dashboard.js';
-describe('status label: Not playing / Needs help / On track / Flying over the last 7 days', () => {
+describe('status label: Not playing / Needs help / On track over the last 7 days', () => {
   const fri = new Date(2026, 10, 20, 15).getTime(), mon = new Date(2026, 10, 23, 9).getTime(), sat = new Date(2026, 10, 21, 10).getTime();
   const day = (now, back, h = 10) => { const d = new Date(now); d.setDate(d.getDate() - back); d.setHours(h, 0, 0, 0); return d.getTime(); };
   const round = (d, c, n = 20) => ({ d, c, n, len: 60 });
@@ -224,10 +224,9 @@ describe('status label: Not playing / Needs help / On track / Flying over the la
   it('under 80% right = Needs help', () => {
     expect(_groupOf([round(day(fri, 1), 15)], fri)).toBe('help');        // 75%
   });
-  it('80%+ = On track; 3+ days and 90%+ = Flying', () => {
-    expect(_groupOf([round(day(fri, 1), 17)], fri)).toBe('ok');          // 85%, 1 day
-    expect(_groupOf([round(day(fri, 1), 19)], fri)).toBe('ok');          // 95% but only 1 day
-    expect(_groupOf([1, 2, 3].map((b) => round(day(fri, b), 19)), fri)).toBe('flying');
+  it('80%+ = On track (no Flying label)', () => {
+    expect(_groupOf([round(day(fri, 1), 17)], fri)).toBe('ok');          // 85%
+    expect(_groupOf([1, 2, 3].map((b) => round(day(fri, b), 19)), fri)).toBe('ok');   // 95% over 3 days
   });
 });
 
