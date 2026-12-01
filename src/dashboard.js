@@ -29,13 +29,12 @@ export function trend(rounds) {
   return diff >= 1 ? 'up' : diff <= -1 ? 'down' : 'flat';
 }
 
-// A label next to each child's name (teacher-only): Not playing / Needs help / On track / Flying.
+// A label next to each child's name (teacher-only): Not playing / Needs help / On track.
 // The rule used 12-23 Nov 2026, restored 30 Nov. Judged over the last 7 days.
 export const STATUS = {
   none: ['Not playing', 'No rounds in the last 7 days'],
   help: ['Needs help', 'Playing, but under 80% right this week'],
   ok: ['On track', 'Playing and getting most right'],
-  flying: ['Flying', 'Played 3+ days this week, 90%+ right'],
 };
 export const DEFAULT_TARGET = 10;     // rounds per day, when the teacher has not set one
 const mondayOf = (now) => { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
@@ -47,7 +46,6 @@ export function groupOf(rounds, now = Date.now()) {
   if (!recent(rounds, now).length) return 'none';
   const acc = accuracy(rounds, now);
   if (acc != null && acc < 0.8) return 'help';
-  if (daysPlayed(rounds, now) >= 3 && acc >= 0.9) return 'flying';
   return 'ok';
 }
 
