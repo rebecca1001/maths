@@ -99,7 +99,7 @@ describe('screens (demo mode)', () => {
     expect(head).toMatch(/Student/); expect(head).toMatch(/Status/); expect(head).toMatch(/Rounds today/); expect(head).toMatch(/Rounds this week/); expect(head).not.toMatch(/Accuracy|Days|Trend/);
     // only the four status words, ever
     const words = new Set([...$('tbl').querySelectorAll('.stag')].map((x) => x.textContent));
-    for (const w of words) expect(['Great', 'Good', 'Needs help', 'Not played yet']).toContain(w);
+    for (const w of words) expect(['Not playing', 'Needs help', 'On track', 'Flying']).toContain(w);
     // whole class: rounds per day, saved with the button, loads again next time
     expect(Number($('rdVal').value)).toBe(10);                           // default 10 the first time
     $('rdPlus').click(); $('rdPlus').click(); $('saveClass').click();
@@ -206,39 +206,28 @@ describe('streak message on a day with no school', () => {
   });
 });
 
-import { groupOf as _groupOf, statusDetail as _detail, roundsThisWeek as _week, schoolDaysDone as _done } from '../src/dashboard.js';
-describe('status label: right answers per round over the last 7 days', () => {
+import { groupOf as _groupOf, roundsThisWeek as _week, schoolDaysDone as _done } from '../src/dashboard.js';
+describe('status label: Not playing / Needs help / On track / Flying over the last 7 days', () => {
   const fri = new Date(2026, 10, 20, 15).getTime(), mon = new Date(2026, 10, 23, 9).getTime(), sat = new Date(2026, 10, 21, 10).getTime();
   const day = (now, back, h = 10) => { const d = new Date(now); d.setDate(d.getDate() - back); d.setHours(h, 0, 0, 0); return d.getTime(); };
-  const round = (d, c, n = 30) => ({ d, c, n, len: 60 });
-  const busy = (now, c, rounds = 24) => Array.from({ length: rounds }, (_, i) => round(day(now, i % 4), c));
+  const round = (d, c, n = 20) => ({ d, c, n, len: 60 });
   it('counts school days finished this week, not today', () => {
     expect(_done(mon)).toBe(0); expect(_done(fri)).toBe(4); expect(_done(sat)).toBe(5);
   });
   it('rounds this week start on Monday', () => {
-    const rs = [round(day(fri, 4), 10), round(day(fri, 1), 10), round(day(fri, 6), 10)];   // Mon, Thu, last Sunday
-    expect(_week(rs, fri)).toBe(2);
+    expect(_week([round(day(fri, 4), 10), round(day(fri, 1), 10), round(day(fri, 6), 10)], fri)).toBe(2);
   });
-  it('a student who has never played is "Not played yet", on any day', () => {
+  it('never played or nothing in 7 days = Not playing', () => {
     expect(_groupOf([], mon)).toBe('none');
-    expect(_groupOf([], fri)).toBe('none');
-    expect(_detail([], mon)).toBe('Never played');
+    expect(_groupOf([round(day(fri, 9), 19)], fri)).toBe('none');
   });
-  it('rounds older than 7 days do not count', () => {
-    expect(_groupOf([round(day(fri, 9), 30)], fri)).toBe('none');
-    expect(_detail([round(day(fri, 9), 30)], fri)).toBe('No rounds in 7 days');
+  it('under 80% right = Needs help', () => {
+    expect(_groupOf([round(day(fri, 1), 15)], fri)).toBe('help');        // 75%
   });
-  it('Great 25+, Good 15-24, Needs help under 15 right per round', () => {
-    expect(_groupOf(busy(fri, 30), fri)).toBe('great');
-    expect(_groupOf(busy(fri, 25), fri)).toBe('great');
-    expect(_groupOf(busy(fri, 24), fri)).toBe('good');
-    expect(_groupOf(busy(fri, 15), fri)).toBe('good');
-    expect(_groupOf(busy(fri, 14), fri)).toBe('help');
-    expect(_groupOf([round(day(fri, 1), 26), round(day(fri, 2), 22)], fri)).toBe('good');   // average 24
-    expect(_detail(busy(fri, 27), fri)).toBe('27 right per round · 24 rounds');
-  });
-  it('Monday still shows last week', () => {
-    expect(_groupOf(busy(fri, 27), mon)).toBe('great');
+  it('80%+ = On track; 3+ days and 90%+ = Flying', () => {
+    expect(_groupOf([round(day(fri, 1), 17)], fri)).toBe('ok');          // 85%, 1 day
+    expect(_groupOf([round(day(fri, 1), 19)], fri)).toBe('ok');          // 95% but only 1 day
+    expect(_groupOf([1, 2, 3].map((b) => round(day(fri, b), 19)), fri)).toBe('flying');
   });
 });
 

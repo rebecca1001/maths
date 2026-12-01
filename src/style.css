@@ -817,8 +817,7 @@ small.up{color:#1f8f55}small.down{color:#c23b40}
 
 .stag{font-size:.72rem;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .stag.s-help{background:color-mix(in srgb,var(--h2) 26%,transparent);color:var(--ink)}
-.stag.s-ok,.stag.s-great{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
-.stag.s-good{background:color-mix(in srgb,#3B82F6 14%,transparent);color:#2563EB}
+.stag.s-ok{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
 .stag.s-flying{background:color-mix(in srgb,#3B82F6 16%,transparent);color:#2563EB}
 .stag.s-none{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}
 #loginPad .key{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1}

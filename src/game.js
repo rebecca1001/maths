@@ -1,7 +1,7 @@
 // MathWizz game: screens, questions, scoring, shop, battles and the teacher dashboard.
 import { api, randomPin } from './api.js';
 import { rowsFromPlayers, series as pSeries, chartHTML, miniHTML, cellsHTML } from './progress.js';
-import { lastPlayedLabel, STATUS, statusOf, statusDetail, roundsThisWeek, DEFAULT_TARGET, groupOf, MAX_MIN, minFor, hasOwnMin, roundsToday, withClassMin, withStudentMin, kidOf, withKid, effectiveSettings, classTables, daysPlayed, accuracy as accOf, correctPerMin, trend as trendOf } from './dashboard.js';
+import { lastPlayedLabel, STATUS, roundsThisWeek, DEFAULT_TARGET, groupOf, MAX_MIN, minFor, hasOwnMin, roundsToday, withClassMin, withStudentMin, kidOf, withKid, effectiveSettings, classTables, daysPlayed, accuracy as accOf, correctPerMin, trend as trendOf } from './dashboard.js';
 import { pilotRows, pilotHeadline, weeklyText, weekLabel, shortDay } from './pilot.js';
 import { KINDS, PAID_PLANS, PLAN_NAMES, unit as cUnit, fmtNum, studentView, whenText, shortDate, lastDay, dayStr, PRESETS, PRIZES, TIMEFRAMES, niceNumber, suggestTargets } from './competitions.js';
 import { parseRoster, swapNames, usernameFromName } from './usernames.js';
@@ -980,7 +980,7 @@ const nameOf=p=>p.realName||p.name;
 const byName=(a,b)=>nameOf(a).localeCompare(nameOf(b),undefined,{sensitivity:'base'});
 const targetFor=p=>{const cs=curClass()&&curClass().settings;return minFor(cs,p.id)||DEFAULT_TARGET};
 const groupFor=(p,now)=>groupOf(p.rounds,now);
-const statusTag=(p,now)=>{const g=statusOf(p.rounds,now).group;return `<span class="stag s-${g}" title="${STATUS[g][1]}">${STATUS[g][0]}</span><span class="sreason">${statusDetail(p.rounds,now)}</span>`};
+const statusTag=(p,now)=>{const g=groupOf(p.rounds,now);return `<span class="stag s-${g}" title="${STATUS[g][1]}">${STATUS[g][0]}</span>`};
 const curPlayers=()=>S.order.map(id=>S.players[id]);
 const clampR=v=>Math.max(0,Math.min(MAX_MIN,Math.round(+v||0)));
 const LIST_START=10;let SEARCH='',SHOW_ALL=false;
