@@ -97,9 +97,9 @@ describe('screens (demo mode)', () => {
     expect($('acctPanel').hidden).toBe(true); $('gAcctBtn').click(); expect($('acctPanel').hidden).toBe(false);
     const head = $('tbl').querySelector('thead').textContent;
     expect(head).toMatch(/Student/); expect(head).toMatch(/Status/); expect(head).toMatch(/Rounds today/); expect(head).toMatch(/Rounds this week/); expect(head).not.toMatch(/Accuracy|Days|Trend/);
-    // only two status words, ever
+    // only the four status words, ever
     const words = new Set([...$('tbl').querySelectorAll('.stag')].map((x) => x.textContent));
-    for (const w of words) expect(['On track', 'Needs assistance']).toContain(w);
+    for (const w of words) expect(['Not playing', 'Needs help', 'On track', 'Flying']).toContain(w);
     // whole class: rounds per day, saved with the button, loads again next time
     expect(Number($('rdVal').value)).toBe(10);                           // default 10 the first time
     $('rdPlus').click(); $('rdPlus').click(); $('saveClass').click();
@@ -206,40 +206,30 @@ describe('streak message on a day with no school', () => {
   });
 });
 
-import { groupOf as _groupOf } from '../src/dashboard.js';
-import { statusReasons as _reasons, roundsThisWeek as _week, schoolDaysDone as _done } from '../src/dashboard.js';
-describe('status label: judged over the week, never over today', () => {
+import { groupOf as _groupOf, roundsThisWeek as _week, schoolDaysDone as _done } from '../src/dashboard.js';
+describe('status label: Not playing / Needs help / On track / Flying over the last 7 days', () => {
   const fri = new Date(2026, 10, 20, 15).getTime(), mon = new Date(2026, 10, 23, 9).getTime(), sat = new Date(2026, 10, 21, 10).getTime();
   const day = (now, back, h = 10) => { const d = new Date(now); d.setDate(d.getDate() - back); d.setHours(h, 0, 0, 0); return d.getTime(); };
   const round = (d, c, n = 20) => ({ d, c, n, len: 60 });
-  const busy = (now, c, n, rounds = 24) => Array.from({ length: rounds }, (_, i) => round(day(now, i % 4), c, n));
   it('counts school days finished this week, not today', () => {
     expect(_done(mon)).toBe(0); expect(_done(fri)).toBe(4); expect(_done(sat)).toBe(5);
   });
   it('rounds this week start on Monday', () => {
-    const rs = [round(day(fri, 4), 10), round(day(fri, 1), 10), round(day(fri, 6), 10)];   // Mon, Thu, last Sunday
-    expect(_week(rs, fri)).toBe(2);
+    expect(_week([round(day(fri, 4), 10), round(day(fri, 1), 10), round(day(fri, 6), 10)], fri)).toBe(2);
   });
-  it('a Monday, or a student who simply was not in school today, is never flagged', () => {
-    expect(groupOfX([], mon)).toBe('ok');
-    expect(groupOfX(busy(fri, 18, 20), fri)).toBe('ok');                     // played Mon-Thu, nothing today
+  it('never played or nothing in 7 days = Not playing', () => {
+    expect(_groupOf([], mon)).toBe('none');
+    expect(_groupOf([round(day(fri, 9), 19)], fri)).toBe('none');
   });
-  it('low activity: far fewer rounds than the daily target x finished school days', () => {
-    expect(_reasons([], fri)).toEqual(['activity']);                          // nothing all week by Friday
-    expect(_reasons([round(day(fri, 3), 18)], fri)).toEqual(['activity']);   // 1 round against 40 expected
-    expect(_reasons(busy(fri, 18, 20, 24), fri)).toEqual([]);                // 24 of 40 expected: enough
-    expect(_reasons([round(day(fri, 3), 18), round(day(fri, 2), 18)], fri, 1)).toEqual([]);   // a target of 1 a day: 2 of 4 expected is enough
+  it('under 80% right = Needs help', () => {
+    expect(_groupOf([round(day(fri, 1), 15)], fri)).toBe('help');        // 75%
   });
-  it('low accuracy: very few right over enough answers; a weaker child who plays a lot is on track', () => {
-    expect(_reasons(busy(fri, 8, 20, 24), fri)).toEqual(['accuracy']);       // 40% right over 480 answers
-    expect(_reasons(busy(fri, 13, 20, 24), fri)).toEqual([]);                // 65% right and playing plenty: on track
-    expect(_reasons([round(day(fri, 1), 2, 7), round(day(fri, 2), 2, 7)], fri, 1)).toEqual([]);   // only 14 answers: too few to judge
-  });
-  it('both reasons can apply', () => {
-    expect(_reasons([round(day(fri, 3), 2, 30)], fri)).toEqual(['accuracy', 'activity']);
+  it('80%+ = On track; 3+ days and 90%+ = Flying', () => {
+    expect(_groupOf([round(day(fri, 1), 17)], fri)).toBe('ok');          // 85%, 1 day
+    expect(_groupOf([round(day(fri, 1), 19)], fri)).toBe('ok');          // 95% but only 1 day
+    expect(_groupOf([1, 2, 3].map((b) => round(day(fri, b), 19)), fri)).toBe('flying');
   });
 });
-const groupOfX = (rounds, now) => _groupOf(rounds, now);
 
 import { lastPlayedLabel } from '../src/dashboard.js';
 describe('last played label', () => {
