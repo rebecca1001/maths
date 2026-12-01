@@ -1011,10 +1011,10 @@ function renderStudentList(players,now){
   const shown=SHOW_ALL||q?hits:hits.slice(0,LIST_START);
   $('tbl').innerHTML=`<thead><tr><th>Student</th><th>Status</th><th class="r">Rounds today</th><th class="r">Rounds this week</th><th><span class="sr">Settings</span></th></tr></thead><tbody>`+
     (shown.length?shown.map(p=>`<tr data-id="${p.id}"><td><span class="stu">${avatar(p.skin,26)}${whoHTML(p)}</span></td><td>${statusTag(p,now)}</td><td class="r"><b class="num">${roundsToday(p.rounds,now)}</b></td><td class="r"><b class="num">${roundsThisWeek(p.rounds,now)}</b></td><td class="r"><button type="button" class="btn" data-settings="${p.id}" aria-label="Settings for ${esc(nameOf(p))}">Settings</button></td></tr>`).join(''):'<tr><td colspan="5" class="muted">No student matches that name.</td></tr>')+'</tbody>';
-  $('stuFoot').innerHTML=`<span class="muted small">Showing ${shown.length} of ${players.length} students</span>`+(!SHOW_ALL&&!q&&hits.length>LIST_START?`<button type="button" class="btn" id="showAll">Show all ${players.length}</button>`:'');
+  $('stuFoot').innerHTML=`<span class="muted small">Showing ${shown.length} of ${players.length} students</span>`+(!q&&hits.length>LIST_START?(SHOW_ALL?`<button type="button" class="btn" id="showLess">Show less</button>`:`<button type="button" class="btn" id="showAll">Show all ${players.length}</button>`):'');
 }
 $('stuSearch').addEventListener('input',e=>{SEARCH=e.target.value;renderStudentList(curPlayers(),Date.now())});
-$('stuFoot').addEventListener('click',e=>{if(e.target.closest('#showAll')){SHOW_ALL=true;renderStudentList(curPlayers(),Date.now())}});
+$('stuFoot').addEventListener('click',e=>{if(e.target.closest('#showAll')){SHOW_ALL=true;renderStudentList(curPlayers(),Date.now())}else if(e.target.closest('#showLess')){SHOW_ALL=false;renderStudentList(curPlayers(),Date.now());$('step2').scrollIntoView({block:'start'})}});
 $('tbl').addEventListener('click',e=>{const b=e.target.closest('[data-settings]');if(b)openKid(b.dataset.settings)});
 
 // More > Student details: the old detail card (real name, username, codes, heat map, remove), minus the settings that now live in the pop-up
