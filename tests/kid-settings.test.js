@@ -132,6 +132,9 @@ describe('students list: search, A to Z, Show all, class total', () => {
     $('stuSearch').value = ''; $('stuSearch').dispatchEvent(new Event('input', { bubbles: true }));
     $('showAll').click();
     expect($('tbl').querySelectorAll('tbody tr[data-id]').length).toBe(n);
+    $('showLess').click();
+    expect($('tbl').querySelectorAll('tbody tr[data-id]').length).toBe(10);
+    expect($('showAll')).toBeTruthy();
     expect($('classTotal').textContent).toMatch(/^\d+ rounds?$/);
     await api.teacherSignOut();
   });
