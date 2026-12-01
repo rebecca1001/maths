@@ -29,35 +29,41 @@ export function trend(rounds) {
   return diff >= 1 ? 'up' : diff <= -1 ? 'down' : 'flat';
 }
 
-// A label next to each child's name (teacher-only; students never see it): On track, or Needs assistance with the reason(s).
-// Judged over THIS WEEK (Monday to Sunday), never over today, so a day off or a Monday does not flag anyone.
-//   Low accuracy: very few answers right this week (needs enough answers to judge). Kept low on purpose:
-//                 a child who finds maths hard but plays plenty of rounds is on track, because the effort is there.
-//   Low activity: far fewer rounds this week than the daily target x school days already finished this week.
+// A label next to each child's name (teacher-only; students never see it), based on how many they get right.
+// Score = average correct answers per round (rounds are 1 minute) over the LAST 7 DAYS (rolling),
+// so Monday still shows last week's work and a day off changes nothing.
+//   Not played yet: no rounds in the last 7 days.
+//   Great:          GREAT_CORRECT or more right per round.
+//   Good:           LOW_CORRECT up to GREAT_CORRECT.
+//   Needs help:     under LOW_CORRECT right per round.
 export const STATUS = {
-  help: ['Needs assistance', 'Very low accuracy or very few rounds this week'],
-  ok: ['On track', 'Playing enough and getting a fair share right this week'],
+  great: ['Great', 'Getting 25+ right per round in the last 7 days'],
+  good: ['Good', 'Getting 15 to 24 right per round in the last 7 days'],
+  help: ['Needs help', 'Getting under 15 right per round in the last 7 days'],
+  none: ['Not played yet', 'No rounds in the last 7 days'],
 };
-export const REASON = { accuracy: 'Low accuracy', activity: 'Low activity' };
-export const LOW_ACCURACY = 0.6;      // under 60% right this week...
-export const MIN_ANSWERS = 15;        // ...once they have answered at least this many (about one round)
-export const ACTIVITY_SHARE = 0.5;    // fewer than half the expected rounds so far this week
+export const GROUP_ORDER = ['great', 'good', 'help', 'none'];
+export const GREAT_CORRECT = 25;      // 25+ right per round = Great
+export const LOW_CORRECT = 15;        // under 15 right per round = Needs help
 export const DEFAULT_TARGET = 10;     // rounds per day, when the teacher has not set one
 const mondayOf = (now) => { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
 export const weekRounds = (rounds, now = Date.now()) => (rounds || []).filter((r) => r && r.d >= mondayOf(now) && r.d <= now + DAY);
 export const roundsThisWeek = (rounds, now = Date.now()) => weekRounds(rounds, now).length;
 // School days (Monday to Friday) already finished this week, not counting today: Monday 0 ... Friday 4, then 5 at the weekend
 export const schoolDaysDone = (now = Date.now()) => Math.min(5, (new Date(now).getDay() + 6) % 7);
-export function statusReasons(rounds, now = Date.now(), target = DEFAULT_TARGET) {
-  const wr = weekRounds(rounds, now), out = [];
-  const answered = wr.reduce((n, r) => n + (r.n || 0), 0), right = wr.reduce((n, r) => n + (r.c || 0), 0);
-  if (answered >= MIN_ANSWERS && right / answered < LOW_ACCURACY) out.push('accuracy');
-  const expected = (+target || DEFAULT_TARGET) * schoolDaysDone(now);
-  if (expected > 0 && wr.length < Math.ceil(expected * ACTIVITY_SHARE)) out.push('activity');
-  return out;
+// { group, perRound (average right per round, or null), rounds (last 7 days) }
+export function statusOf(rounds, now = Date.now()) {
+  const rs = recent(rounds, now);
+  if (!rs.length) return { group: 'none', perRound: null, rounds: 0 };
+  const perRound = rs.reduce((n, r) => n + (r.c || 0), 0) / rs.length;
+  return { group: perRound >= GREAT_CORRECT ? 'great' : perRound >= LOW_CORRECT ? 'good' : 'help', perRound, rounds: rs.length };
 }
-export function groupOf(rounds, now = Date.now(), target = DEFAULT_TARGET) {
-  return statusReasons(rounds, now, target).length ? 'help' : 'ok';
+export function groupOf(rounds, now = Date.now()) { return statusOf(rounds, now).group; }
+// Small line under the label: "27 right per round · 14 rounds" (or why there is no label yet)
+export function statusDetail(rounds, now = Date.now()) {
+  const st = statusOf(rounds, now);
+  if (st.group === 'none') return rounds && rounds.length ? 'No rounds in 7 days' : 'Never played';
+  return `${Math.floor(st.perRound)} right per round · ${st.rounds} round${st.rounds === 1 ? '' : 's'}`;
 }
 
 // "Today" only when the last round was on today's calendar date (not just within 24 hours)

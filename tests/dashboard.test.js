@@ -97,9 +97,9 @@ describe('screens (demo mode)', () => {
     expect($('acctPanel').hidden).toBe(true); $('gAcctBtn').click(); expect($('acctPanel').hidden).toBe(false);
     const head = $('tbl').querySelector('thead').textContent;
     expect(head).toMatch(/Student/); expect(head).toMatch(/Status/); expect(head).toMatch(/Rounds today/); expect(head).toMatch(/Rounds this week/); expect(head).not.toMatch(/Accuracy|Days|Trend/);
-    // only two status words, ever
+    // only the four status words, ever
     const words = new Set([...$('tbl').querySelectorAll('.stag')].map((x) => x.textContent));
-    for (const w of words) expect(['On track', 'Needs assistance']).toContain(w);
+    for (const w of words) expect(['Great', 'Good', 'Needs help', 'Not played yet']).toContain(w);
     // whole class: rounds per day, saved with the button, loads again next time
     expect(Number($('rdVal').value)).toBe(10);                           // default 10 the first time
     $('rdPlus').click(); $('rdPlus').click(); $('saveClass').click();
@@ -206,13 +206,12 @@ describe('streak message on a day with no school', () => {
   });
 });
 
-import { groupOf as _groupOf } from '../src/dashboard.js';
-import { statusReasons as _reasons, roundsThisWeek as _week, schoolDaysDone as _done } from '../src/dashboard.js';
-describe('status label: judged over the week, never over today', () => {
+import { groupOf as _groupOf, statusDetail as _detail, roundsThisWeek as _week, schoolDaysDone as _done } from '../src/dashboard.js';
+describe('status label: right answers per round over the last 7 days', () => {
   const fri = new Date(2026, 10, 20, 15).getTime(), mon = new Date(2026, 10, 23, 9).getTime(), sat = new Date(2026, 10, 21, 10).getTime();
   const day = (now, back, h = 10) => { const d = new Date(now); d.setDate(d.getDate() - back); d.setHours(h, 0, 0, 0); return d.getTime(); };
-  const round = (d, c, n = 20) => ({ d, c, n, len: 60 });
-  const busy = (now, c, n, rounds = 24) => Array.from({ length: rounds }, (_, i) => round(day(now, i % 4), c, n));
+  const round = (d, c, n = 30) => ({ d, c, n, len: 60 });
+  const busy = (now, c, rounds = 24) => Array.from({ length: rounds }, (_, i) => round(day(now, i % 4), c));
   it('counts school days finished this week, not today', () => {
     expect(_done(mon)).toBe(0); expect(_done(fri)).toBe(4); expect(_done(sat)).toBe(5);
   });
@@ -220,26 +219,28 @@ describe('status label: judged over the week, never over today', () => {
     const rs = [round(day(fri, 4), 10), round(day(fri, 1), 10), round(day(fri, 6), 10)];   // Mon, Thu, last Sunday
     expect(_week(rs, fri)).toBe(2);
   });
-  it('a Monday, or a student who simply was not in school today, is never flagged', () => {
-    expect(groupOfX([], mon)).toBe('ok');
-    expect(groupOfX(busy(fri, 18, 20), fri)).toBe('ok');                     // played Mon-Thu, nothing today
+  it('a student who has never played is "Not played yet", on any day', () => {
+    expect(_groupOf([], mon)).toBe('none');
+    expect(_groupOf([], fri)).toBe('none');
+    expect(_detail([], mon)).toBe('Never played');
   });
-  it('low activity: far fewer rounds than the daily target x finished school days', () => {
-    expect(_reasons([], fri)).toEqual(['activity']);                          // nothing all week by Friday
-    expect(_reasons([round(day(fri, 3), 18)], fri)).toEqual(['activity']);   // 1 round against 40 expected
-    expect(_reasons(busy(fri, 18, 20, 24), fri)).toEqual([]);                // 24 of 40 expected: enough
-    expect(_reasons([round(day(fri, 3), 18), round(day(fri, 2), 18)], fri, 1)).toEqual([]);   // a target of 1 a day: 2 of 4 expected is enough
+  it('rounds older than 7 days do not count', () => {
+    expect(_groupOf([round(day(fri, 9), 30)], fri)).toBe('none');
+    expect(_detail([round(day(fri, 9), 30)], fri)).toBe('No rounds in 7 days');
   });
-  it('low accuracy: very few right over enough answers; a weaker child who plays a lot is on track', () => {
-    expect(_reasons(busy(fri, 8, 20, 24), fri)).toEqual(['accuracy']);       // 40% right over 480 answers
-    expect(_reasons(busy(fri, 13, 20, 24), fri)).toEqual([]);                // 65% right and playing plenty: on track
-    expect(_reasons([round(day(fri, 1), 2, 7), round(day(fri, 2), 2, 7)], fri, 1)).toEqual([]);   // only 14 answers: too few to judge
+  it('Great 25+, Good 15-24, Needs help under 15 right per round', () => {
+    expect(_groupOf(busy(fri, 30), fri)).toBe('great');
+    expect(_groupOf(busy(fri, 25), fri)).toBe('great');
+    expect(_groupOf(busy(fri, 24), fri)).toBe('good');
+    expect(_groupOf(busy(fri, 15), fri)).toBe('good');
+    expect(_groupOf(busy(fri, 14), fri)).toBe('help');
+    expect(_groupOf([round(day(fri, 1), 26), round(day(fri, 2), 22)], fri)).toBe('good');   // average 24
+    expect(_detail(busy(fri, 27), fri)).toBe('27 right per round · 24 rounds');
   });
-  it('both reasons can apply', () => {
-    expect(_reasons([round(day(fri, 3), 2, 30)], fri)).toEqual(['accuracy', 'activity']);
+  it('Monday still shows last week', () => {
+    expect(_groupOf(busy(fri, 27), mon)).toBe('great');
   });
 });
-const groupOfX = (rounds, now) => _groupOf(rounds, now);
 
 import { lastPlayedLabel } from '../src/dashboard.js';
 describe('last played label', () => {
