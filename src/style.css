@@ -920,3 +920,11 @@ body.modalopen{overflow:hidden}
 #grown #codecards{display:grid!important;grid-template-columns:repeat(3,1fr)}}
 .sreason{display:block;font-size:.72rem;font-weight:700;color:var(--muted);margin-top:3px}
 #grown.viewonly #step1>*,#grown.viewonly #step3>*{opacity:.7}
+
+/* Fact grid in the student pop-up (teacher side) */
+.fgrid{display:grid;grid-template-columns:repeat(13,minmax(18px,1fr));gap:3px;min-width:280px}
+.fgrid .h{font-size:.68rem;font-weight:800;color:var(--muted);display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.fcell{aspect-ratio:1;border-radius:4px;background:var(--h0)}
+.f-right{background:#24965A}.f-slow{background:#F2A12B}.f-wrong{background:#E5484D}.f-none{background:var(--h0)}
+.fleg{margin-top:8px}
+.fleg i.f-right{background:#24965A}.fleg i.f-slow{background:#F2A12B}.fleg i.f-wrong{background:#E5484D}.fleg i.f-none{background:var(--h0)}

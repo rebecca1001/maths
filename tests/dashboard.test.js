@@ -282,3 +282,18 @@ describe('streak buy-back window', () => {
     const p = lp(); expect(g.restoreStreak(p, at(11, 20))).toBe(false); expect(p.coins).toBe(900);
   });
 });
+
+import { factColour, factTip } from '../src/dashboard.js';
+describe('fact grid colours', () => {
+  it('not tried, wrong, slow, right', () => {
+    expect(factColour(undefined)).toBe('none');
+    expect(factColour({ r: [], t: [] })).toBe('none');
+    expect(factColour({ r: [1, 0, 0, 1], t: [1500, 1500, 1500, 1500] })).toBe('wrong');     // 50% right
+    expect(factColour({ r: [true, true, true, true, false], t: [5000, 4000, 4500, 3900, 6000] })).toBe('slow');   // 80% right, ~4.5 s
+    expect(factColour({ r: [1, 1, 1], t: [1200, 1800, 2500] })).toBe('right');
+  });
+  it('tooltip says how many right and the typical time', () => {
+    expect(factTip(7, 8, { r: [1, 1, 0, 1], t: [2000, 2200, 2400, 1800] })).toBe('7 × 8: 3 of 4 right, 2.1 s');
+    expect(factTip(3, 4, null)).toBe('3 × 4: not tried yet');
+  });
+});

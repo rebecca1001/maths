@@ -1,7 +1,7 @@
 // MathWizz game: screens, questions, scoring, shop, battles and the teacher dashboard.
 import { api, randomPin } from './api.js';
 import { rowsFromPlayers, series as pSeries, chartHTML, miniHTML, cellsHTML } from './progress.js';
-import { lastPlayedLabel, STATUS, roundsThisWeek, DEFAULT_TARGET, groupOf, MAX_MIN, minFor, hasOwnMin, roundsToday, withClassMin, withStudentMin, kidOf, withKid, effectiveSettings, classTables, daysPlayed, accuracy as accOf, correctPerMin, trend as trendOf } from './dashboard.js';
+import { lastPlayedLabel, STATUS, factColour, factTip, roundsThisWeek, DEFAULT_TARGET, groupOf, MAX_MIN, minFor, hasOwnMin, roundsToday, withClassMin, withStudentMin, kidOf, withKid, effectiveSettings, classTables, daysPlayed, accuracy as accOf, correctPerMin, trend as trendOf } from './dashboard.js';
 import { pilotRows, pilotHeadline, weeklyText, weekLabel, shortDay } from './pilot.js';
 import { KINDS, PAID_PLANS, PLAN_NAMES, unit as cUnit, fmtNum, studentView, whenText, shortDate, lastDay, dayStr, PRESETS, PRIZES, TIMEFRAMES, niceNumber, suggestTargets } from './competitions.js';
 import { parseRoster, swapNames, usernameFromName } from './usernames.js';
@@ -1078,7 +1078,16 @@ function renderKid(){
     <div><span class="flab" id="kmTL">Times tables</span><div class="tchips" role="group" aria-labelledby="kmTL">${[2,3,4,5,6,7,8,9,10,11,12].map(t=>`<button type="button" class="tchip ${tables.includes(t)?'on':''}" data-kt="${t}" aria-pressed="${tables.includes(t)}"${dis}>${t}</button>`).join('')}</div></div>
     <div><span class="flab" id="kmQL">Question types</span><div class="kchecks" role="group" aria-labelledby="kmQL"><label class="kcheck"><input type="checkbox" data-km="mul" ${mul?'checked':''}${dis}> Multiplication</label><label class="kcheck"><input type="checkbox" data-km="div" ${div?'checked':''}${dis}> Division</label></div></div>
     <p class="note" id="kmMsg" role="status" aria-live="polite">${esc(KID.msg||'')}</p>
+    ${factGridHTML(p)}
     <div class="mfoot">${ro?'<button type="button" class="btn" id="kmCancel">Close</button><span class="muted small">View only: this is another school\'s class.</span>':'<button type="button" class="btn primary" id="kmSave">Save</button><button type="button" class="btn" id="kmCancel">Cancel</button><button type="button" class="linkbtn" id="kmReset">Reset to class settings</button>'}</div>`;
+}
+// Every fact as a coloured square: green = right, orange = slow, red = wrong, grey = not tried yet
+function factGridHTML(p){
+  const T=[2,3,4,5,6,7,8,9,10,11,12],B=[1,2,3,4,5,6,7,8,9,10,11,12];
+  let g='<div class="h">×</div>'+B.map(b=>`<div class="h">${b}</div>`).join('');
+  for(const a of T){g+=`<div class="h">${a}</div>`;for(const b of B){const f=p.facts&&p.facts[a+','+b];g+=`<div class="fcell f-${factColour(f)}" title="${factTip(a,b,f)}"></div>`}}
+  return `<div><span class="flab">Every fact</span><div class="hm-wrap"><div class="fgrid">${g}</div></div>
+    <div class="legend fleg"><span><i class="f-right"></i>Right</span><span><i class="f-slow"></i>Slow</span><span><i class="f-wrong"></i>Wrong</span><span><i class="f-none"></i>Not tried yet</span></div></div>`;
 }
 async function saveKid(reset){
   const c=curClass(),p=S.players[KID.id],cl=kidClass();if(!c||!p||viewingOther())return;
