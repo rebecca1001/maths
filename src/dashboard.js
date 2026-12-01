@@ -49,6 +49,26 @@ export function groupOf(rounds, now = Date.now()) {
   return 'ok';
 }
 
+// ---------- fact grid colours (teacher's student pop-up) ----------
+// A fact: { r: [1/0 or true/false per try], t: [ms per try] }.
+//   red = wrong (under FACT_RIGHT of tries right), orange = slow (right, but typical time over FACT_SLOW_MS),
+//   green = right and quick, none = not tried yet.
+export const FACT_RIGHT = 0.8;
+export const FACT_SLOW_MS = 3500;
+const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+export function factColour(f) {
+  if (!f || !Array.isArray(f.r) || !f.r.length) return 'none';
+  const right = f.r.filter(Boolean).length / f.r.length;
+  if (right < FACT_RIGHT) return 'wrong';
+  const ts = (f.t || []).filter((x) => x > 0);
+  return ts.length && median(ts) > FACT_SLOW_MS ? 'slow' : 'right';
+}
+export function factTip(a, b, f) {
+  if (!f || !f.r || !f.r.length) return `${a} × ${b}: not tried yet`;
+  const ts = (f.t || []).filter((x) => x > 0), right = f.r.filter(Boolean).length;
+  return `${a} × ${b}: ${right} of ${f.r.length} right${ts.length ? `, ${(median(ts) / 1000).toFixed(1)} s` : ''}`;
+}
+
 // "Today" only when the last round was on today's calendar date (not just within 24 hours)
 export function lastPlayedLabel(rounds, now = Date.now()) {
   if (!rounds || !rounds.length) return 'Never';
