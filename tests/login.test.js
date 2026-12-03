@@ -174,7 +174,7 @@ describe('login screens (demo mode)', () => {
   });
   it('a teacher or principal can rename a class, and the school page shows a big school code', async () => {
     clearDevice(); await api.teacherSignIn('t@school.ca', 'longpassword1'); history.pushState({}, '', '/?teacher=1');
-    await boot(); await settle(120);
+    await boot(); await settle(120); document.getElementById('xBack').click();
     expect($('grown').hidden).toBe(false);
     const ask = vi.spyOn(window, 'prompt').mockReturnValue("Miss Smith's class");
     $('gRenameClass').click(); await settle(80);

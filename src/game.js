@@ -1262,7 +1262,9 @@ async function openTeacher(who,afterSignIn){setAddress(true);if(who)TFROM=who;wh
   try{TEACH.super=!!(await api.isSuperAdmin())}catch(e){TEACH.super=false}
   if(TEACH.super){try{TEACH.schools=await api.listSchools()}catch(e){TEACH.schools=[]}
     const saved=local().ownerSchool;if(saved&&TEACH.schools.some(x=>x.id===saved))TEACH.viewSchool=saved}
-  await loadClasses();show('grown');
+  await loadClasses();
+  if(TEACH.super&&!pr){await openSuper();return} // the owner lands on All schools, not on a class
+  show('grown');
   if(TEACH.firstClass&&!pr){const fc=TEACH.firstClass;TEACH.firstClass=null;await renameClass(fc,'addMsg',true)} // a new teacher names their first class straight away
   if(pr){TFROM='teacher';if(isAdmin())await openSchool();else{const m=$('addMsg');if(m)m.textContent="Your account isn't a principal (school admin) yet, so you're on the teacher view. Your school's MathWizz admin can make you one on the School page."}}
 }
