@@ -1,7 +1,7 @@
 // MathWizz game: screens, questions, scoring, shop, battles and the teacher dashboard.
 import { api, randomPin } from './api.js';
 import { rowsFromPlayers, series as pSeries, chartHTML, miniHTML, cellsHTML } from './progress.js';
-import { lastPlayedLabel, STATUS, factColour, factTip, roundsThisWeek, DEFAULT_TARGET, groupOf, MAX_MIN, minFor, hasOwnMin, roundsToday, withClassMin, withStudentMin, kidOf, withKid, effectiveSettings, classTables, daysPlayed, accuracy as accOf, correctPerMin, trend as trendOf } from './dashboard.js';
+import { homeStats, lastPlayedLabel, STATUS, factColour, factTip, roundsThisWeek, DEFAULT_TARGET, groupOf, MAX_MIN, minFor, hasOwnMin, roundsToday, withClassMin, withStudentMin, kidOf, withKid, effectiveSettings, classTables, daysPlayed, accuracy as accOf, correctPerMin, trend as trendOf } from './dashboard.js';
 import { pilotRows, pilotHeadline, weeklyText, weekLabel, shortDay } from './pilot.js';
 import { KINDS, PAID_PLANS, PLAN_NAMES, unit as cUnit, fmtNum, studentView, whenText, shortDate, lastDay, dayStr, PRESETS, PRIZES, TIMEFRAMES, niceNumber, suggestTargets } from './competitions.js';
 import { parseRoster, swapNames, usernameFromName } from './usernames.js';
@@ -1945,7 +1945,12 @@ function renderSuper(){
   $('xClasses').innerHTML=`<thead><tr><th>Class</th><th>School</th><th>Teacher</th><th>Code</th><th class="r">Students</th><th class="r">Played</th><th class="r">Active 7 days</th><th>Last activity</th></tr></thead><tbody>`+
     X.classes.filter(c=>!sc||c.school_id===sc).map(c=>{const ss=st.filter(s=>s.class_id===c.id),t=X.teachers.find(x=>x.id===c.teacher_id);
       return `<tr data-xc="${c.id}" title="Show this class's students"><td><b>${esc(c.name)}</b>${c.archived_at?' <small class="muted">archived</small>':''}</td><td>${esc((X.schools.find(s=>s.id===c.school_id)||{}).name||'')}</td><td>${t?esc(t.name):'<span class="muted">None</span>'}</td><td class="num">${esc(c.code)}</td><td class="r">${ss.length}</td><td class="r">${ss.filter(s=>s.rounds>0).length}</td><td class="r">${ss.filter(s=>xStatus(s)==='active').length}</td><td>${xAgo(lastOf(ss))}</td></tr>`}).join('')+'</tbody>';
-  renderSuperProgress();renderSuperStudents();
+  renderSuperProgress();renderSuperStudents();renderHomePlans();
+}
+function renderHomePlans(){
+  const h=homeStats(X.students,X.classes,X.now),tile=(n,l,sub)=>`<div class="xtile"><b>${n}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
+  $('xHomeTiles').innerHTML=tile(h.accounts,'Home accounts',h.newThisWeek+' new this week')+tile(h.played,'Have played',h.accounts?Math.round(h.played/h.accounts*100)+'% of accounts':'–')+tile(h.active7,'Active this week',h.played?Math.round(h.active7/h.played*100)+'% of players':'–')+tile(h.rounds,'Rounds played','all home accounts');
+  $('xHome').innerHTML=h.rows.length?`<thead><tr><th>Child (space name)</th><th>Joined</th><th>Free month would end</th><th>Last played</th><th class="r">Rounds</th><th class="r">Days played</th><th class="r">Stars</th><th>Status</th></tr></thead><tbody>`+h.rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${xAgo(r.joined)}</td><td>${r.freeMonthEnds?new Date(r.freeMonthEnds).toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'}):'–'}</td><td>${xAgo(r.last)}</td><td class="r">${r.rounds}</td><td class="r">${r.days}</td><td class="r">${r.stars}</td><td>${XLABEL[r.status]}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="muted">No home accounts yet.</td></tr></tbody>';
 }
 function renderSuperStudents(){
   const sc=$('xSchool').value,cl=$('xClass').value,stf=$('xStatus').value,q=$('xSearch').value.trim().toLowerCase();

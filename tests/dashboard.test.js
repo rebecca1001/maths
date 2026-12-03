@@ -297,3 +297,32 @@ describe('fact grid colours', () => {
     expect(factTip(3, 4, null)).toBe('3 × 4: not tried yet');
   });
 });
+
+import { homeStats, HOME_SCHOOL_ID } from '../src/dashboard.js';
+describe('owner view: home plans', () => {
+  const now = new Date(2026, 11, 2, 12).getTime(), D = 864e5;
+  const classes = [{ id: 'h1', school_id: HOME_SCHOOL_ID }, { id: 'h2', school_id: HOME_SCHOOL_ID }, { id: 'w1', school_id: 'walnut' }];
+  const stu = (id, class_id, extra) => ({ id, class_id, name: 'Kid ' + id, rounds: 0, days: [], stars: 0, ...extra });
+  it('counts only children in the hidden home school', () => {
+    const h = homeStats([stu('a', 'h1'), stu('b', 'h2'), stu('c', 'w1', { rounds: 50, last_round: now })], classes, now);
+    expect(h.accounts).toBe(2); expect(h.played).toBe(0); expect(h.rounds).toBe(0); expect(h.rows.map((r) => r.status)).toEqual(['never', 'never']);
+  });
+  it('new this week, played, active in 7 days, and the free month end', () => {
+    const h = homeStats([
+      stu('a', 'h1', { created_at: new Date(now - 1 * D).toISOString(), rounds: 5, last_round: now - 2 * D, days: ['2026-11-30'], stars: 40 }),
+      stu('b', 'h2', { created_at: new Date(now - 20 * D).toISOString(), rounds: 3, last_round: now - 15 * D }),
+    ], classes, now);
+    expect(h.accounts).toBe(2); expect(h.newThisWeek).toBe(1); expect(h.played).toBe(2); expect(h.active7).toBe(1); expect(h.rounds).toBe(8);
+    expect(h.rows[0].status).toBe('active'); expect(h.rows[1].status).toBe('slipping');
+    expect(h.rows[0].freeMonthEnds).toBe(now - 1 * D + 30 * D);
+  });
+  it('the owner page has a Home plans card that says so when there are none', async () => {
+    await api.teacherSignIn('t@demo.ca', 'password123');
+    history.pushState({}, '', '/?teacher=1'); await boot(); await new Promise((res) => setTimeout(res, 60));
+    document.getElementById('gSuperBtn').click(); await new Promise((res) => setTimeout(res, 150));
+    expect(document.getElementById('xHomeCard')).not.toBeNull();
+    expect(document.getElementById('xHomeTiles').textContent).toMatch(/Home accounts/);
+    expect(document.getElementById('xHome').textContent).toMatch(/No home accounts yet/);
+    history.pushState({}, '', '/');
+  });
+});

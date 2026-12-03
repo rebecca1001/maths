@@ -152,3 +152,27 @@ export function effectiveSettings(settings, id) {
   if (k.goal) out.goal = k.goal;
   return out;
 }
+
+// ---------- Owner view: home plans (families who registered their own children) ----------
+export const HOME_SCHOOL_ID = '00000000-0000-4000-8000-00000000a001';
+const msOf = (v) => (v == null ? null : typeof v === 'number' ? v : Date.parse(v));
+// students/classes come from super_overview. Every home child sits in a private class inside the hidden "MathWizz Home" school.
+export function homeStats(students, classes, now = Date.now()) {
+  const homeClasses = new Set((classes || []).filter((c) => c.school_id === HOME_SCHOOL_ID).map((c) => c.id));
+  const kids = (students || []).filter((s) => homeClasses.has(s.class_id));
+  const monday = mondayOf(now);
+  const days = (t) => (t == null ? null : (now - t) / DAY);
+  const rows = kids.map((s) => {
+    const joined = msOf(s.created_at), last = msOf(s.last_round), d = days(last);
+    const status = !s.rounds ? 'never' : d <= 7 ? 'active' : d <= 30 ? 'slipping' : 'inactive';
+    return { id: s.id, name: s.name, joined, freeMonthEnds: joined == null ? null : joined + 30 * DAY, last, rounds: s.rounds || 0, days: (s.days || []).length, stars: s.stars || 0, status };
+  }).sort((a, b) => (b.joined || 0) - (a.joined || 0));
+  return {
+    accounts: rows.length,
+    newThisWeek: rows.filter((r) => r.joined != null && r.joined >= monday).length,
+    played: rows.filter((r) => r.rounds > 0).length,
+    active7: rows.filter((r) => r.status === 'active').length,
+    rounds: rows.reduce((n, r) => n + r.rounds, 0),
+    rows,
+  };
+}
