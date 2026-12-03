@@ -1262,7 +1262,9 @@ async function openTeacher(who,afterSignIn){setAddress(true);if(who)TFROM=who;wh
   try{TEACH.super=!!(await api.isSuperAdmin())}catch(e){TEACH.super=false}
   if(TEACH.super){try{TEACH.schools=await api.listSchools()}catch(e){TEACH.schools=[]}
     const saved=local().ownerSchool;if(saved&&TEACH.schools.some(x=>x.id===saved))TEACH.viewSchool=saved}
-  await loadClasses();show('grown');
+  await loadClasses();
+  if(TEACH.super&&!pr){await openSuper();return} // the owner lands on All schools, not on a class
+  show('grown');
   if(TEACH.firstClass&&!pr){const fc=TEACH.firstClass;TEACH.firstClass=null;await renameClass(fc,'addMsg',true)} // a new teacher names their first class straight away
   if(pr){TFROM='teacher';if(isAdmin())await openSchool();else{const m=$('addMsg');if(m)m.textContent="Your account isn't a principal (school admin) yet, so you're on the teacher view. Your school's MathWizz admin can make you one on the School page."}}
 }
@@ -1798,7 +1800,6 @@ $('sRename').addEventListener('submit',async e=>{e.preventDefault();const n=$('s
 // ---------- owner view: every school, class and student (the database only answers the owner) ----------
 let X=null;
 $('gSuperBtn').onclick=()=>openSuper();
-$('xBack').onclick=()=>show('grown');
 $('xRefresh').onclick=()=>openSuper();
 async function openSuper(){
   show('super');xTab('schools');$('xMsg').textContent='Loading…';
@@ -2091,6 +2092,7 @@ export async function boot(){
 
 // Test-only access to the game's pure logic and state. Not used by the app itself.
 export const __test = {
+  toClasses:()=>show('grown'),
   level, weakWeight, statusSecs, tierIndex, pb, tableScore, weekStart, dayKey, dayStart, weekKey, missedSchoolDays,
   streakInfo, bumpStreak, restoreStreak, STREAK_PRICE, STREAK_BUYBACK_DAYS, isSchoolDay, streakFromRounds, streakHTML, nextSchoolDay, scoreRound, gameStars, roundStars, boardStars, migrateStars, fixPlayer, newPlayerData,
   applySettings, applyState, csvCell, esc, med, acc, pick, makeQ, afterAnswer, challengeShare, facts, grewFact, newFactWeight,
