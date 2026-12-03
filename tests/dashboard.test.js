@@ -325,4 +325,20 @@ describe('owner view: home plans', () => {
     expect(document.getElementById('xHome').textContent).toMatch(/No home accounts yet/);
     history.pushState({}, '', '/');
   });
+  it('owner page is one page with two tabs: Schools (default) and Home plans', async () => {
+    await api.teacherSignIn('t@demo.ca', 'password123');
+    history.pushState({}, '', '/?teacher=1'); await boot(); await new Promise((res) => setTimeout(res, 60));
+    document.getElementById('gSuperBtn').click(); await new Promise((res) => setTimeout(res, 150));
+    expect(document.getElementById('xSchoolsTab').hidden).toBe(false);
+    expect(document.getElementById('xHomeTab').hidden).toBe(true);
+    expect(document.getElementById('xSchoolsTitle').textContent).toMatch(/How each school is doing/);
+    expect(document.getElementById('xAllBtn')).toBeNull();
+    document.getElementById('xTabHome').click();
+    expect(document.getElementById('xSchoolsTab').hidden).toBe(true);
+    expect(document.getElementById('xHomeTab').hidden).toBe(false);
+    expect(document.getElementById('xH1').textContent).toBe('Home plans');
+    document.getElementById('xTabSchools').click();
+    expect(document.getElementById('xSchoolsTab').hidden).toBe(false);
+    history.pushState({}, '', '/');
+  });
 });

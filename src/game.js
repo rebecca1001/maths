@@ -1801,7 +1801,7 @@ $('gSuperBtn').onclick=()=>openSuper();
 $('xBack').onclick=()=>show('grown');
 $('xRefresh').onclick=()=>openSuper();
 async function openSuper(){
-  show('super');$('xMsg').textContent='Loading…';
+  show('super');xTab('schools');$('xMsg').textContent='Loading…';
   let r;const pg=api.superProgress().then(x=>x&&Array.isArray(x.rows)?x.rows:null).catch(()=>null);
   try{r=await api.superOverview()}catch(e){$('xMsg').textContent='Could not load: '+e.message;return}
   if(!r||r.error){$('xMsg').textContent=r&&r.error==='not_allowed'?'This page is only for the MathWizz owner.':'Could not load: '+(r&&r.error);$('gSuperBtn').hidden=true;return}
@@ -1912,7 +1912,7 @@ function renderSuper(){
   const back=played.filter(s=>(s.days||[]).length>=2).length;
   const sc=$('xSchool').value,school=X.schools.find(s=>s.id===sc);
   const allClasses=X.classes.filter(c=>!sc||c.school_id===sc),liveClasses=allClasses.filter(c=>!c.archived_at),teachers=X.teachers.filter(t=>!sc||t.school_id===sc);
-  $('xAllBtn').hidden=!sc;$('xH1').textContent=school?school.name:'All schools';
+  if(!$('xSchoolsTab').hidden)$('xH1').textContent=school?school.name:'All schools';
   const tile=(n,l,sub)=>`<div class="xtile"><b>${n}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
   $('xTiles').innerHTML=(school?tile(PLAN_NAMES[school.plan||'free'],'Plan',teachers.length+' teacher'+(teachers.length===1?'':'s')):tile(visSchools().length,'Schools',teachers.length+' teachers'))+tile(liveClasses.length,'Classes',allClasses.length-liveClasses.length?(allClasses.length-liveClasses.length)+' archived':'')
     +tile(st.length,'Students',pct(played.length,st.length)+' have played')+tile(act7,'Active this week',pct(act7,played.length)+' of players')
@@ -1937,7 +1937,7 @@ function renderSuper(){
   $('xSchools').innerHTML=`<thead><tr><th>School</th><th>Plan</th><th class="r">Teachers</th><th class="r">Classes</th><th class="r">Students</th><th class="r">Active 7 days</th><th>Last activity</th><th>Admins</th></tr></thead><tbody>`+
     visSchools().filter(x=>!$('xSchool').value||x.id===$('xSchool').value).map(sc=>{const ss=inSchool(sc.id),ts=X.teachers.filter(t=>t.school_id===sc.id);
       return `<tr data-xs="${sc.id}" title="View this school"><td><b>${esc(sc.name)}</b></td><td><select data-xplan="${sc.id}" aria-label="Plan for ${esc(sc.name)}">${Object.entries(PLAN_NAMES).map(([k,v])=>`<option value="${k}" ${(sc.plan||'free')===k?'selected':''}>${v}</option>`).join('')}</select></td><td class="r">${ts.length}</td><td class="r">${X.classes.filter(c=>c.school_id===sc.id&&!c.archived_at).length}</td><td class="r">${ss.length}</td><td class="r">${ss.filter(s=>xStatus(s)==='active').length}</td><td>${xAgo(lastOf(ss))}</td><td>${ts.filter(t=>t.role==='admin').map(t=>esc(t.name)+(t.email?` <small class="muted">${esc(t.email)}</small>`:'')).join('<br>')}</td></tr>`}).join('')+'</tbody>';
-  $('xSchoolsTitle').textContent=sc?'School':'Schools';
+  $('xSchoolsTitle').textContent=sc?'This school':'How each school is doing';
   // teachers of the chosen school
   $('xTeachCard').hidden=!sc;
   if(sc)$('xTeachers').innerHTML=`<thead><tr><th>Teacher</th><th>Email</th><th>Role</th><th class="r">Classes</th><th>Joined</th></tr></thead><tbody>`+
@@ -1969,7 +1969,8 @@ function renderSuperStudents(){
 $('xHideDemo').onchange=()=>{setLocal({xHideDemo:$('xHideDemo').checked});renderSuper()};
 function xPickSchool(id){$('xSchool').value=id;try{setLocal({xSchool:id})}catch(e){}fillSuperClasses();renderSuper();renderPilots();}
 $('xSchool').onchange=()=>xPickSchool($('xSchool').value);
-$('xAllBtn').onclick=()=>xPickSchool('');
+function xTab(t){const h=t==='home';$('xSchoolsTab').hidden=h;$('xHomeTab').hidden=!h;$('xTabSchools').setAttribute('aria-selected',String(!h));$('xTabHome').setAttribute('aria-selected',String(h));$('xH1').textContent=h?'Home plans':($('xSchool').value&&X?((X.schools.find(s=>s.id===$('xSchool').value)||{}).name||'All schools'):'All schools')}
+$('xTabSchools').onclick=()=>xTab('schools');$('xTabHome').onclick=()=>xTab('home');
 ['xClass','xStatus'].forEach(id=>$(id).onchange=renderSuperStudents);
 $('xSearch').oninput=renderSuperStudents;
 $('xSchools').addEventListener('change',async e=>{
