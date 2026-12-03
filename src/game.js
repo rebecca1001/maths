@@ -1,7 +1,7 @@
 // MathWizz game: screens, questions, scoring, shop, battles and the teacher dashboard.
 import { api, randomPin } from './api.js';
 import { rowsFromPlayers, series as pSeries, chartHTML, miniHTML, cellsHTML } from './progress.js';
-import { homeStats, lastPlayedLabel, STATUS, factColour, factTip, roundsThisWeek, DEFAULT_TARGET, groupOf, MAX_MIN, minFor, hasOwnMin, roundsToday, withClassMin, withStudentMin, kidOf, withKid, effectiveSettings, classTables, daysPlayed, accuracy as accOf, correctPerMin, trend as trendOf } from './dashboard.js';
+import { HOME_SCHOOL_ID, homeStats, lastPlayedLabel, STATUS, factColour, factTip, roundsThisWeek, DEFAULT_TARGET, groupOf, MAX_MIN, minFor, hasOwnMin, roundsToday, withClassMin, withStudentMin, kidOf, withKid, effectiveSettings, classTables, daysPlayed, accuracy as accOf, correctPerMin, trend as trendOf } from './dashboard.js';
 import { pilotRows, pilotHeadline, weeklyText, weekLabel, shortDay } from './pilot.js';
 import { KINDS, PAID_PLANS, PLAN_NAMES, unit as cUnit, fmtNum, studentView, whenText, shortDate, lastDay, dayStr, PRESETS, PRIZES, TIMEFRAMES, niceNumber, suggestTargets } from './competitions.js';
 import { parseRoster, swapNames, usernameFromName } from './usernames.js';
@@ -1355,7 +1355,7 @@ function renderSchoolPicker(){
   const w=$('gSchoolWrap'),other=viewingOther();$('grown').classList.toggle('viewonly',other);$('step1').inert=other;$('step3').inert=other;
   if(other&&['goal','settings','comp'].includes(TEACH_TAB))TEACH_TAB='students';
   w.hidden=!TEACH.super||!(TEACH.schools||[]).length;if(w.hidden)return;
-  $('gSchool').innerHTML=TEACH.schools.map(x=>`<option value="${x.id}" ${x.id===viewSchool()?'selected':''}>${esc(x.name)}${x.id===ownSchool()?' (yours)':''}</option>`).join('');
+  $('gSchool').innerHTML=TEACH.schools.filter(x=>x.id!==HOME_SCHOOL_ID).map(x=>`<option value="${x.id}" ${x.id===viewSchool()?'selected':''}>${esc(x.name)}${x.id===ownSchool()?' (yours)':''}</option>`).join('');
 }
 function renderOwnerEmpty(){
   renderSchoolPicker();const vs=(TEACH.schools||[]).find(x=>x.id===viewSchool());
@@ -1894,10 +1894,12 @@ function xMonday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x
 function xWeek(dayStr){const [y,m,d]=dayStr.split('-').map(Number);return Math.round((xMonday(new Date(y,m-1,d))-xMonday(new Date(X.now)))/(7*XDAY))}
 function xStudents(){const hide=$('xHideDemo').checked,sc=$('xSchool').value;
   return X.students.filter(s=>!(hide&&s.demo)&&(!sc||(X.classes.find(c=>c.id===s.class_id)||{}).school_id===sc))}
+const HQ_SCHOOL_ID='89afc143-93f9-490d-8978-db3ec912f36c';
+const visSchools=()=>X.schools.filter(s=>s.id!==HOME_SCHOOL_ID&&s.id!==HQ_SCHOOL_ID);
 function fillSuperFilters(){
   let sc=$('xSchool').value;if(!sc){try{sc=local().xSchool||''}catch(e){sc=''}}
-  $('xSchool').innerHTML='<option value="">All schools</option>'+X.schools.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
-  $('xSchool').value=X.schools.some(s=>s.id===sc)?sc:'';fillSuperClasses();
+  $('xSchool').innerHTML='<option value="">All schools</option>'+visSchools().map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  $('xSchool').value=visSchools().some(s=>s.id===sc)?sc:'';fillSuperClasses();
 }
 function fillSuperClasses(){
   const sc=$('xSchool').value,cl=$('xClass').value,cs=X.classes.filter(c=>!sc||c.school_id===sc);
@@ -1912,7 +1914,7 @@ function renderSuper(){
   const allClasses=X.classes.filter(c=>!sc||c.school_id===sc),liveClasses=allClasses.filter(c=>!c.archived_at),teachers=X.teachers.filter(t=>!sc||t.school_id===sc);
   $('xAllBtn').hidden=!sc;$('xH1').textContent=school?school.name:'All schools';
   const tile=(n,l,sub)=>`<div class="xtile"><b>${n}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
-  $('xTiles').innerHTML=(school?tile(PLAN_NAMES[school.plan||'free'],'Plan',teachers.length+' teacher'+(teachers.length===1?'':'s')):tile(X.schools.length,'Schools',teachers.length+' teachers'))+tile(liveClasses.length,'Classes',allClasses.length-liveClasses.length?(allClasses.length-liveClasses.length)+' archived':'')
+  $('xTiles').innerHTML=(school?tile(PLAN_NAMES[school.plan||'free'],'Plan',teachers.length+' teacher'+(teachers.length===1?'':'s')):tile(visSchools().length,'Schools',teachers.length+' teachers'))+tile(liveClasses.length,'Classes',allClasses.length-liveClasses.length?(allClasses.length-liveClasses.length)+' archived':'')
     +tile(st.length,'Students',pct(played.length,st.length)+' have played')+tile(act7,'Active this week',pct(act7,played.length)+' of players')
     +tile(act30,'Active last 30 days',pct(act30,played.length)+' of players')+tile(pct(back,played.length),'Came back',back+' played on 2+ days');
   // weekly active, last 8 weeks
@@ -1933,7 +1935,7 @@ function renderSuper(){
   const inSchool=id=>st.filter(s=>{const c=X.classes.find(x=>x.id===s.class_id);return c&&c.school_id===id});
   const lastOf=list=>Math.max(0,...list.map(xLastActive).filter(Boolean))||null;
   $('xSchools').innerHTML=`<thead><tr><th>School</th><th>Plan</th><th class="r">Teachers</th><th class="r">Classes</th><th class="r">Students</th><th class="r">Active 7 days</th><th>Last activity</th><th>Admins</th></tr></thead><tbody>`+
-    X.schools.filter(x=>!$('xSchool').value||x.id===$('xSchool').value).map(sc=>{const ss=inSchool(sc.id),ts=X.teachers.filter(t=>t.school_id===sc.id);
+    visSchools().filter(x=>!$('xSchool').value||x.id===$('xSchool').value).map(sc=>{const ss=inSchool(sc.id),ts=X.teachers.filter(t=>t.school_id===sc.id);
       return `<tr data-xs="${sc.id}" title="View this school"><td><b>${esc(sc.name)}</b></td><td><select data-xplan="${sc.id}" aria-label="Plan for ${esc(sc.name)}">${Object.entries(PLAN_NAMES).map(([k,v])=>`<option value="${k}" ${(sc.plan||'free')===k?'selected':''}>${v}</option>`).join('')}</select></td><td class="r">${ts.length}</td><td class="r">${X.classes.filter(c=>c.school_id===sc.id&&!c.archived_at).length}</td><td class="r">${ss.length}</td><td class="r">${ss.filter(s=>xStatus(s)==='active').length}</td><td>${xAgo(lastOf(ss))}</td><td>${ts.filter(t=>t.role==='admin').map(t=>esc(t.name)+(t.email?` <small class="muted">${esc(t.email)}</small>`:'')).join('<br>')}</td></tr>`}).join('')+'</tbody>';
   $('xSchoolsTitle').textContent=sc?'School':'Schools';
   // teachers of the chosen school
