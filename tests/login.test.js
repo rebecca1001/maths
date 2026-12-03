@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { boot } from '../src/game.js';
+import { boot, __test as gt } from '../src/game.js';
 import { api } from '../src/api.js';
 import { normUsername, usernameFromName, nameFromUsername, parseRoster, swapNames } from '../src/usernames.js';
 
@@ -174,7 +174,7 @@ describe('login screens (demo mode)', () => {
   });
   it('a teacher or principal can rename a class, and the school page shows a big school code', async () => {
     clearDevice(); await api.teacherSignIn('t@school.ca', 'longpassword1'); history.pushState({}, '', '/?teacher=1');
-    await boot(); await settle(120); document.getElementById('xBack').click();
+    await boot(); await settle(120); gt.toClasses();
     expect($('grown').hidden).toBe(false);
     const ask = vi.spyOn(window, 'prompt').mockReturnValue("Miss Smith's class");
     $('gRenameClass').click(); await settle(80);

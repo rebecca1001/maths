@@ -84,7 +84,7 @@ describe('screens (demo mode)', () => {
   it('teacher page: three steps in order, list columns, rounds per day (class and one student)', async () => {
     const err = vi.spyOn(console, 'error');
     await api.teacherSignIn('t@demo.ca', 'password123');
-    history.pushState({}, '', '/?teacher=1'); await boot(); await new Promise((res) => setTimeout(res, 60)); document.getElementById('xBack').click();
+    history.pushState({}, '', '/?teacher=1'); await boot(); await new Promise((res) => setTimeout(res, 60)); g.toClasses();
     const $ = (id) => document.getElementById(id);
     expect($('grown').hidden).toBe(false);
     // order: add students, then the list, then class settings, then More
@@ -325,13 +325,12 @@ describe('owner view: home plans', () => {
     expect(document.getElementById('xHome').textContent).toMatch(/No home accounts yet/);
     history.pushState({}, '', '/');
   });
-  it('the owner lands on All schools after sign-in, and My classes goes to the class page', async () => {
+  it('the owner lands on All schools after sign-in, with no My classes button', async () => {
     await api.teacherSignIn('t@demo.ca', 'password123');
     history.pushState({}, '', '/?teacher=1'); await boot(); await new Promise((res) => setTimeout(res, 150));
     expect(document.getElementById('super').hidden).toBe(false);
     expect(document.getElementById('grown').hidden).toBe(true);
-    document.getElementById('xBack').click();
-    expect(document.getElementById('grown').hidden).toBe(false);
+    expect(document.getElementById('xBack')).toBeNull();
     history.pushState({}, '', '/');
   });
   it('owner page is one page with two tabs: Schools (default) and Home plans', async () => {

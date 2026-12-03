@@ -61,7 +61,7 @@ describe('teacher screen: Settings pop-up for one student', () => {
   it('own times tables and Multiplication / Division save for that student only; the class is untouched', async () => {
     Object.keys(localStorage).filter((k) => k !== 'mm.demo.db.v1').forEach((k) => localStorage.removeItem(k));
     await api.teacherSignIn('t@school.ca', 'longpassword1'); history.pushState({}, '', '/?teacher=1');
-    await boot(); await settle(150); document.getElementById('xBack').click();
+    await boot(); await settle(150); g.toClasses();
     expect($('grown').hidden).toBe(false);
     expect($('kidModal').hidden).toBe(true);
     const btn = $('tbl').querySelector('[data-settings]'); const id = btn.dataset.settings;

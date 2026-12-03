@@ -1800,7 +1800,6 @@ $('sRename').addEventListener('submit',async e=>{e.preventDefault();const n=$('s
 // ---------- owner view: every school, class and student (the database only answers the owner) ----------
 let X=null;
 $('gSuperBtn').onclick=()=>openSuper();
-$('xBack').onclick=()=>show('grown');
 $('xRefresh').onclick=()=>openSuper();
 async function openSuper(){
   show('super');xTab('schools');$('xMsg').textContent='Loading…';
@@ -2093,6 +2092,7 @@ export async function boot(){
 
 // Test-only access to the game's pure logic and state. Not used by the app itself.
 export const __test = {
+  toClasses:()=>show('grown'),
   level, weakWeight, statusSecs, tierIndex, pb, tableScore, weekStart, dayKey, dayStart, weekKey, missedSchoolDays,
   streakInfo, bumpStreak, restoreStreak, STREAK_PRICE, STREAK_BUYBACK_DAYS, isSchoolDay, streakFromRounds, streakHTML, nextSchoolDay, scoreRound, gameStars, roundStars, boardStars, migrateStars, fixPlayer, newPlayerData,
   applySettings, applyState, csvCell, esc, med, acc, pick, makeQ, afterAnswer, challengeShare, facts, grewFact, newFactWeight,
