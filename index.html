@@ -410,21 +410,21 @@
       <div class="row"><button class="btn" id="xRefresh">Refresh</button><button class="btn" id="xBack">← Classes</button></div>
     </div>
     <p class="note" id="xMsg" aria-live="polite"></p>
+    <div class="tabs xtabs" role="tablist"><button role="tab" id="xTabSchools" aria-selected="true">Schools</button><button role="tab" id="xTabHome" aria-selected="false">Home plans</button></div>
+    <div id="xSchoolsTab">
     <div class="card xtop">
       <label class="xpick">Viewing <select id="xSchool" aria-label="School to view"></select></label>
-      <button class="linkbtn" id="xAllBtn" hidden>← All schools</button>
       <label class="xchk"><input type="checkbox" id="xHideDemo"> Hide demo students</label>
       <span class="muted small" id="xUpdated"></span>
     </div>
     <div class="xtiles" id="xTiles"></div>
+    <div class="card">
+      <h2 id="xSchoolsTitle">How each school is doing</h2>
+      <div class="tbl-wrap"><table class="tbl plain" id="xSchools"></table></div>
+    </div>
     <div class="xgrid">
       <div class="card"><h2>Weekly active students</h2><p class="muted small">Students who played at least one round each week (Monday to Sunday).</p><div class="xbars" id="xWeekly"></div></div>
       <div class="card"><h2>Do they come back?</h2><p class="muted small">Students grouped by the week they first played. Each cell is the share who played again that many weeks later.</p><div class="tbl-wrap"><table class="tbl plain xcohort" id="xCohort"></table></div></div>
-    </div>
-    <div class="card" id="xHomeCard">
-      <div class="spread"><h2>Home plans</h2><span class="note">Families who registered their own children. Billing and the free-month clock are not built yet, so nothing charges or expires.</span></div>
-      <div class="xtiles" id="xHomeTiles"></div>
-      <div class="tbl-wrap"><table class="tbl plain" id="xHome"></table></div>
     </div>
     <div class="card" id="xPilotCard">
       <div class="spread"><h2>Pilots</h2><span class="note">One class against the agreed success criteria: 3 of 4 met moves the school to a paid plan</span></div>
@@ -434,10 +434,6 @@
       <div class="spread"><h2 id="xProgTitle">Progress</h2><span class="note">Last 10 weeks · pick a class in the Students box below to see just that class</span></div>
       <div id="xProgress"></div>
       <div class="tbl-wrap"><table class="tbl plain" id="xProgTbl"></table></div>
-    </div>
-    <div class="card">
-      <h2 id="xSchoolsTitle">Schools</h2>
-      <div class="tbl-wrap"><table class="tbl plain" id="xSchools"></table></div>
     </div>
     <div class="card" id="xTeachCard" hidden>
       <h2>Teachers</h2>
@@ -457,6 +453,14 @@
         <input id="xSearch" type="search" placeholder="Search names" aria-label="Search names">
       </div>
       <div class="tbl-wrap"><table class="tbl plain" id="xStudents"></table></div>
+    </div>
+    </div>
+    <div id="xHomeTab" hidden>
+    <div class="card" id="xHomeCard">
+      <div class="spread"><h2>Home plans</h2><span class="note">Families who registered their own children. Billing and the free-month clock are not built yet, so nothing charges or expires.</span></div>
+      <div class="xtiles" id="xHomeTiles"></div>
+      <div class="tbl-wrap"><table class="tbl plain" id="xHome"></table></div>
+    </div>
     </div>
   </section>
 </div>
