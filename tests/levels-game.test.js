@@ -40,13 +40,16 @@ describe('levels in the game', () => {
     startRound({ c: 0, n: 0, ms: 0 }); g.finishRound(true);
     expect(p.xp).toBe(0);
   });
-  it('home shows Level N and a bar, never the XP numbers', () => {
-    const p = loadPlayer({ xp: 100, xpYear: '2026-27' });
-    p.xpYear = require_year();
-    g.renderLevel(p);
-    const html = $('playLvl').innerHTML;
-    expect(html).toContain('Level');
-    expect($('playLvl').textContent).not.toMatch(/\d+\s*\/\s*\d+/);
+  it('the top bar shows Lv N and a bar next to the stars, never the XP numbers', () => {
+    const p = loadPlayer({ xp: 100, xpYear: require_year() });
+    g.renderTop();
+    const pill = document.querySelector('#top .lvlpill');
+    expect(pill).toBeTruthy();
+    expect(pill.textContent).toContain('Lv');
+    expect(pill.textContent).toContain(String(levelInfo(p.xp).level));
+    expect(pill.querySelector('.lvlbar i').style.width).toBe(Math.round(levelInfo(p.xp).frac * 100) + '%');
+    expect(pill.textContent).not.toMatch(/xp|\d+\s*\/\s*\d+/i);
+    expect(document.getElementById('playLvl')).toBeNull();
   });
 });
 function require_year() { const d = new Date(); const y = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1; return y + '-' + String((y + 1) % 100).padStart(2, '0'); }

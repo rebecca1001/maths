@@ -266,7 +266,8 @@ function applyWorld(){document.documentElement.dataset.world='winter'} // Moon B
 function renderTop(){
   const p=P(),inGame=screen==='play';$('top').hidden=inGame;
   let right='';
-  if(p&&!TEACH&&!['login','teach','grown'].includes(screen)&&!inGame) right=`<div class="top-actions"><span class="pillbtn whobtn">${avatar(p.skin,26)}<span class="whoname">${esc(p.name)}</span></span><button class="pillbtn" id="topShop" aria-label="${p.coins} stars. Open the shop"><span class="coin"></span><span class="num">${p.coins}</span></button></div>`;
+  if(p&&!TEACH&&!['login','teach','grown'].includes(screen)&&!inGame) {const L=levelInfo(ensureXp(p).xp),pc=Math.round(L.frac*100);
+    right=`<div class="top-actions"><span class="pillbtn whobtn">${avatar(p.skin,26)}<span class="whoname">${esc(p.name)}</span></span><span class="pillbtn lvlpill" role="img" aria-label="Level ${L.level}, ${pc} percent of the way to the next level"><span class="lvlnum">Lv <b class="num">${L.level}</b></span><span class="lvlbar"><i style="width:${pc}%"></i></span></span><button class="pillbtn" id="topShop" aria-label="${p.coins} stars. Open the shop"><span class="coin"></span><span class="num">${p.coins}</span></button></div>`}
   $('top').innerHTML=`<div class="brandwrap"><div class="brand">Math<span>Wizz</span></div></div>${right}`;
   const b=$('topShop');if(b)b.onclick=()=>{if(screen!=='home'){renderHome();show('home')}setTab('shop')};
 }
@@ -551,7 +552,7 @@ function renderHome(){
    const hpos=HOME&&HOMEBOARD?HOMEBOARD.findIndex(x=>x.id===p.id):-1,top=HOME?30:10,rank=HOME?hpos:pos;
    $('playPts').innerHTML=`<span class="coin"></span><b class="num">${fmtN(boardStars(p))}</b> stars${rank>=0&&rank<top?` · <b>#${rank+1}</b>`:''}`;
   }
-  renderStreak(p);renderLevel(p);
+  renderStreak(p);
   {const j=journeyHTML(p);$('journey').innerHTML=j.track;$('journeyMsg').innerHTML=j.msg;}
   renderMinBox(p);
   {const g=S.goal,box=$('goalBox');box.hidden=!g;
@@ -1243,11 +1244,6 @@ function renderBadges(){
     return `<div class="badge ${on?'on':''}" style="--bc:${st.c[0]};--bc2:${st.c[1]}">${medal(b,on,64)}<b>${b.name}</b><span class="muted">${b.desc}</span>${prog}</div>`}).join('');
 }
 // ---------- levels: kids see "Level N" and a thin bar, never the XP numbers (see levels.js) ----------
-function renderLevel(p){
-  const box=$('playLvl');if(!box)return;
-  const L=levelInfo(ensureXp(p).xp);
-  box.innerHTML=`<span class="lvlnum">Level <b class="num">${L.level}</b></span><span class="lvlbar" role="img" aria-label="Level ${L.level}, ${Math.round(L.frac*100)} percent of the way to the next level"><i style="width:${Math.round(L.frac*100)}%"></i></span>`;
-}
 // Results screen: the bar fills from where it was; on a level-up it fills to the end, then restarts in the new level.
 function showResLevel(from,to,levelled){
   const box=$('resLevel');if(!box)return;
@@ -2128,7 +2124,7 @@ export const __test = {
   level, weakWeight, statusSecs, tierIndex, pb, tableScore, weekStart, dayKey, dayStart, weekKey, missedSchoolDays,
   streakInfo, bumpStreak, restoreStreak, STREAK_PRICE, STREAK_BUYBACK_DAYS, isSchoolDay, streakFromRounds, streakHTML, nextSchoolDay, scoreRound, gameStars, roundStars, boardStars, migrateStars, fixPlayer, newPlayerData,
   applySettings, applyState, csvCell, esc, med, acc, pick, makeQ, afterAnswer, challengeShare, facts, grewFact, newFactWeight,
-  finishRound, renderLevel, renderShop, checkBadges, BADGES, record, knowsTable, focusOf, weekAcc, trickyFacts, goalBoost, spaceName, TIERS, ORDER,
+  finishRound, renderTop, renderShop, checkBadges, BADGES, record, knowsTable, focusOf, weekAcc, trickyFacts, goalBoost, spaceName, TIERS, ORDER,
   setTab, progressData, renderProgress, renderCompBox, renderMinBox, setComps(v) { COMPS = v; }, renderBoard, setBoardScope(v) { boardScope = v; },
   get S() { return S; }, get ALL() { return ALL; }, get G() { return G; },
   rowsFromPlayers, pSeries,
