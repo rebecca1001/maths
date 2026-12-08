@@ -128,7 +128,7 @@ npm run build   # outputs to dist/
 
 ## Levels (Dec 2026)
 
-Kids see **Lv N** and a thin progress bar in the top bar (next to the name and stars), and the same bar on the results screen, never the XP numbers. The XP is stored on the player (`xp`, `xpYear`, `lvlPaid`), so there is **no database change**: `student_save` keeps unknown fields.
+Kids see **Lv N** and a thin progress bar in the top bar (between the logo and the name), and the same bar on the results screen, never the XP numbers. The XP is stored on the player (`xp`, `xpYear`, `lvlPaid`), so there is **no database change**: `student_save` keeps unknown fields.
 
 - **XP comes from doing things, not from stars:** finishing a round 30, each right answer 2, more right answers than any earlier round 25, first round of the day 25, buying a character or rocket 50, each new badge 50, each rank-up 100.
 - **Curve:** the XP from level L to L+1 is 60 + 30 x (L - 1). About one round to Level 2, about 20 rounds to Level 10.

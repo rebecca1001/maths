@@ -267,7 +267,7 @@ function renderTop(){
   const p=P(),inGame=screen==='play';$('top').hidden=inGame;
   let right='';
   if(p&&!TEACH&&!['login','teach','grown'].includes(screen)&&!inGame) {const L=levelInfo(ensureXp(p).xp),pc=Math.round(L.frac*100);
-    right=`<div class="top-actions"><span class="pillbtn whobtn">${avatar(p.skin,26)}<span class="whoname">${esc(p.name)}</span></span><span class="pillbtn lvlpill" role="img" aria-label="Level ${L.level}, ${pc} percent of the way to the next level"><span class="lvlnum">Lv <b class="num">${L.level}</b></span><span class="lvlbar"><i style="width:${pc}%"></i></span></span><button class="pillbtn" id="topShop" aria-label="${p.coins} stars. Open the shop"><span class="coin"></span><span class="num">${p.coins}</span></button></div>`}
+    right=`<div class="toplevel" role="img" aria-label="Level ${L.level}, ${pc} percent of the way to the next level"><span class="lvlnum">Lv <b class="num">${L.level}</b></span><span class="lvlbar"><i style="width:${pc}%"></i></span></div><div class="top-actions"><span class="pillbtn whobtn">${avatar(p.skin,26)}<span class="whoname">${esc(p.name)}</span></span><button class="pillbtn" id="topShop" aria-label="${p.coins} stars. Open the shop"><span class="coin"></span><span class="num">${p.coins}</span></button></div>`}
   $('top').innerHTML=`<div class="brandwrap"><div class="brand">Math<span>Wizz</span></div></div>${right}`;
   const b=$('topShop');if(b)b.onclick=()=>{if(screen!=='home'){renderHome();show('home')}setTab('shop')};
 }

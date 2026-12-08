@@ -40,15 +40,18 @@ describe('levels in the game', () => {
     startRound({ c: 0, n: 0, ms: 0 }); g.finishRound(true);
     expect(p.xp).toBe(0);
   });
-  it('the top bar shows Lv N and a bar next to the stars, never the XP numbers', () => {
+  it('the top bar shows Lv N and a bar between the logo and the name, never the XP numbers', () => {
     const p = loadPlayer({ xp: 100, xpYear: require_year() });
     g.renderTop();
-    const pill = document.querySelector('#top .lvlpill');
+    const pill = document.querySelector('#top .toplevel');
     expect(pill).toBeTruthy();
     expect(pill.textContent).toContain('Lv');
     expect(pill.textContent).toContain(String(levelInfo(p.xp).level));
     expect(pill.querySelector('.lvlbar i').style.width).toBe(Math.round(levelInfo(p.xp).frac * 100) + '%');
     expect(pill.textContent).not.toMatch(/xp|\d+\s*\/\s*\d+/i);
+    const kids = [...document.getElementById('top').children].map(e => e.className);
+    expect(kids.indexOf('toplevel')).toBeGreaterThan(kids.indexOf('brandwrap'));
+    expect(kids.indexOf('toplevel')).toBeLessThan(kids.indexOf('top-actions'));
     expect(document.getElementById('playLvl')).toBeNull();
   });
 });

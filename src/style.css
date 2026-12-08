@@ -940,8 +940,8 @@ body.modalopen{overflow:hidden}
 .lvlbadge span{font-size:.95rem;font-weight:700;opacity:.9;line-height:1}
 .lvlbadge b{font-size:3rem;line-height:1}
 @media (prefers-reduced-motion:reduce){.lvlbar i{transition:none!important}}
-.lvlpill{gap:8px;cursor:default}
-.lvlpill .lvlnum{font-size:1rem;color:var(--ink)}
-.lvlpill .lvlnum b{font-size:1.1rem}
-.lvlpill .lvlbar{flex:none;width:58px;min-width:0;height:9px}
-@media (max-width:640px){.lvlpill{gap:5px}.lvlpill .lvlbar{width:34px}}
+.toplevel{display:flex;align-items:center;gap:10px;flex:1 1 130px;max-width:340px;margin:0 auto;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px}
+.toplevel .lvlnum{font-size:1rem;color:var(--ink)}
+.toplevel .lvlnum b{font-size:1.15rem}
+.toplevel .lvlbar{flex:1 1 auto;min-width:40px;height:14px}
+@media (max-width:640px){.toplevel{padding:6px 12px;gap:8px}}
