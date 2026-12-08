@@ -261,12 +261,13 @@ Object.assign(LOOK,{
 // ---------- navigation ----------
 const SCREENS=['login','teach','intro','home','play','results','checkres','grown','school','super'];
 let screen='login';
-function show(id){screen=id;document.documentElement.dataset.screen=id;SCREENS.forEach(s=>$(s).hidden=s!==id);renderTop();window.scrollTo(0,0)}
+function show(id){topLvHold=null;screen=id;document.documentElement.dataset.screen=id;SCREENS.forEach(s=>$(s).hidden=s!==id);renderTop();window.scrollTo(0,0)}
 function applyWorld(){document.documentElement.dataset.world='winter'} // Moon Base is the only background
+let topLvHold=null; // after a round that levels up, the top bar keeps the old level until the level-up screen is closed
 function renderTop(){
   const p=P(),inGame=screen==='play';$('top').hidden=inGame;
   let right='';
-  if(p&&!TEACH&&!['login','teach','grown'].includes(screen)&&!inGame) {const L=levelInfo(ensureXp(p).xp),pc=Math.round(L.frac*100);
+  if(p&&!TEACH&&!['login','teach','grown'].includes(screen)&&!inGame) {const L=topLvHold||levelInfo(ensureXp(p).xp),pc=Math.round(L.frac*100);
     right=`<div class="toplevel" role="img" aria-label="Level ${L.level}, ${pc} percent of the way to the next level"><span class="lvlnum">Lv <b class="num">${L.level}</b></span><span class="lvlbar"><i style="width:${pc}%"></i></span></div><div class="top-actions"><span class="pillbtn whobtn">${avatar(p.skin,26)}<span class="whoname">${esc(p.name)}</span></span><button class="pillbtn" id="topShop" aria-label="${p.coins} stars. Open the shop"><span class="coin"></span><span class="num">${p.coins}</span></button></div>`}
   $('top').innerHTML=`<div class="brandwrap"><div class="brand">Math<span>Wizz</span></div></div>${right}`;
   const b=$('topShop');if(b)b.onclick=()=>{if(screen!=='home'){renderHome();show('home')}setTab('shop')};
@@ -856,6 +857,7 @@ function finishRound(keep){
   $('resTier').textContent=after<0?'No rank yet':TIERS[after].name;$('resTierBox').classList.toggle('up',up);
   $('resTierNote').textContent=up?' ▲':'';
   show('results');confettiBurst();SFX.end();
+  topLvHold=lvUp.length?lv0:null;renderTop();
   showResLevel(lv0,levelInfo(p.xp),lvUp.length>0);
   if(lvUp.length)setTimeout(()=>celebrateLevel(lvUp),800);
   if(after>=0&&after>before)setTimeout(()=>celebrate(`<div class="ovart">${tierArt(after)}</div><span class="label">${before<0?'Your first rank':'Rank up!'}</span><h1>You reached ${TIERS[after].name}!</h1><p class="rankprize"><span class="coin"></span>+${rankReward(after)} stars</p><p class="muted">${after<TIERS.length-1?'Next stop: '+TIERS[after+1].name:'You made it to the very top!'}</p>`),900);
@@ -1258,7 +1260,7 @@ function showResLevel(from,to,levelled){
 }
 function celebrateLevel(levels){
   const top=levels[levels.length-1],stars=levels.reduce((s,l)=>s+levelReward(l),0);
-  celebrate(`<div class="ovart"><div class="lvlbadge"><span>Level</span><b class="num">${top}</b></div></div><span class="label">Level up!</span><h1>You reached Level ${top}!</h1><p class="rankprize"><span class="coin"></span>+${stars} stars</p><p class="muted">Keep playing to level up again.</p>`);
+  celebrate(`<div class="ovart"><div class="lvlbadge"><span>Level</span><b class="num">${top}</b></div></div><span class="label">Level up!</span><h1>You reached Level ${top}!</h1><p class="rankprize"><span class="coin"></span>+${stars} stars</p><p class="muted">Keep playing to level up again.</p>`,undefined,()=>{topLvHold=null;renderTop()});
 }
 function celebrateBadges(list){
   list.slice(0,3).forEach(b=>celebrate(`<div class="ovart">${medal(b,true,110)}</div><span class="label">New badge!</span><h1>${b.name}</h1><p class="muted">${b.desc}</p>`));
