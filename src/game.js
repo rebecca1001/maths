@@ -221,7 +221,27 @@ const ROCKETS=[
   {id:'night',rarity:'rare',name:'Night Flyer',cost:450,body:'#2B2F45',nose:'#5EC2FF',fin:'#5EC2FF',win:'#FFD447',flame:'#5EC2FF'},
   {id:'fire',rarity:'epic',name:'Fireball',cost:1000,body:'#FF7A1A',nose:'#C8343A',fin:'#FFD447',win:'#FFF3B0',flame:'#FF5A5F'},
   {id:'ufo',rarity:'legendary',name:'Flying Saucer',cost:2500,ufo:true,body:'#A7B1C6',win:'#6EF2C1',flame:'#6EF2C1'},
-  {id:'hyperion',rarity:'legendary',name:'Hyperion X',cost:6000,rank:9,hyper:true,body:'#EEF2FA',flame:'#3DE0FF'}];
+  {id:'hyperion',rarity:'legendary',name:'Hyperion X',cost:6000,rank:9,hyper:true,body:'#EEF2FA',flame:'#3DE0FF'},
+  {id:'sunny',rarity:'common',name:'Sunny Dart',cost:200,body:'#FFF3B0',nose:'#FF8A3D',fin:'#FF8A3D',win:'#5EC2FF',flame:'#FF5A5F'},
+  {id:'berry',rarity:'common',name:'Berry Blast',cost:250,body:'#F6DDF2',nose:'#C2207A',fin:'#C2207A',win:'#FFD447',flame:'#FFB547'},
+  {id:'ocean',rarity:'common',name:'Ocean Cruiser',cost:300,body:'#DCEBFF',nose:'#2563EB',fin:'#2563EB',win:'#FFFFFF',flame:'#3DE0FF'},
+  {id:'candy',rarity:'rare',name:'Candy Stripe',cost:550,body:'#FFFFFF',stripe:'#FF5A5F',nose:'#FF5A5F',fin:'#3DB8FF',win:'#FFF3B0',flame:'#FFB547'},
+  {id:'jungle',rarity:'rare',name:'Jungle Jet',cost:650,body:'#3C7A3E',stripe:'#2A5A2C',nose:'#FFD447',fin:'#FFD447',win:'#A7F3D0',flame:'#FFB547'},
+  {id:'cosmic',rarity:'rare',name:'Cosmic Purple',cost:750,body:'#4B2A8A',nose:'#FF5CC8',fin:'#FF5CC8',win:'#7DE8FF',flame:'#C45CFF'},
+  {id:'lava',rarity:'epic',name:'Lava Lance',cost:1300,body:'#2A1A1A',stripe:'#FFB547',nose:'#FF5A1A',fin:'#FF5A1A',win:'#FFE45C',flame:'#FF7A1A'},
+  {id:'icecomet',rarity:'epic',name:'Ice Comet',cost:1500,body:'#E6F8FF',stripe:'#7DE8FF',nose:'#7DE8FF',fin:'#7DE8FF',win:'#2563EB',flame:'#7DE8FF'},
+  {id:'goldrush',rarity:'epic',name:'Gold Rush',cost:1800,body:'#FFD15C',stripe:'#FFF3B0',nose:'#B85A00',fin:'#B85A00',win:'#5EC2FF',flame:'#FF8A3D'},
+  {id:'goldufo',rarity:'legendary',name:'Gold Saucer',cost:3500,ufo:true,body:'#FFD15C',win:'#FF5CC8',flame:'#FFB547'},
+  {id:'galaxyc',rarity:'legendary',name:'Galaxy Cruiser',cost:4000,body:'#1B1D4B',stripe:'#7DE8FF',nose:'#C79BFF',fin:'#C79BFF',win:'#FFE45C',flame:'#C45CFF'},
+  // more mystery legendaries (hidden in the shop until bought)
+  {id:'nebula',rarity:'legendary',name:'Nebula Dart',cost:4500,glow:'#FF5CC8',body:'#2A1B5E',stripe:'#FF5CC8',nose:'#7DE8FF',fin:'#FF5CC8',win:'#FFE45C',flame:'#FF5CC8'},
+  {id:'neonufo',rarity:'legendary',name:'Neon Saucer',cost:4500,ufo:true,glow:'#3DE0FF',body:'#1B1D4B',win:'#FF5CC8',flame:'#3DE0FF'},
+  {id:'dragon',rarity:'legendary',name:'Dragon Fire',cost:5000,glow:'#FF7A1A',body:'#B3122B',stripe:'#FFD15C',nose:'#FFD15C',fin:'#FF7A1A',win:'#FFF3B0',flame:'#FF7A1A'},
+  {id:'rubyufo',rarity:'legendary',name:'Ruby Saucer',cost:5000,ufo:true,glow:'#FF5A5F',body:'#C2207A',win:'#FFE45C',flame:'#FF5A5F'},
+  {id:'emerald',rarity:'legendary',name:'Emerald Arrow',cost:5500,glow:'#6EF2C1',body:'#0F6B4A',stripe:'#6EF2C1',nose:'#6EF2C1',fin:'#6EF2C1',win:'#FFF3B0',flame:'#6EF2C1'},
+  {id:'phantom',rarity:'legendary',name:'Phantom Ghost',cost:6000,glow:'#C79BFF',body:'#EDE7FF',stripe:'#C79BFF',nose:'#8A5CFF',fin:'#8A5CFF',win:'#14183A',flame:'#C79BFF'},
+  {id:'platinum',rarity:'legendary',name:'Platinum Star',cost:7000,glow:'#FFFFFF',body:'#E6EBF3',stripe:'#A7B1C6',nose:'#3DE0FF',fin:'#3DE0FF',win:'#3DE0FF',flame:'#7DE8FF'},
+  {id:'sunking',rarity:'legendary',name:'Sun King',cost:8000,rank:7,glow:'#FFD15C',body:'#FFE45C',stripe:'#FF8A3D',nose:'#FF5A1A',fin:'#FF5A1A',win:'#FFFFFF',flame:'#FF8A3D'}];
 function rocketSVG(id,w){
   const R=ROCKETS.find(x=>x.id===id)||ROCKETS[0],k=OUT;w=w||26;
   if(R.hyper){const c='#3DE0FF',m='#FF3BD4',sw=1.1;
@@ -245,8 +265,8 @@ function rocketSVG(id,w){
       <path d="M7.4 34 H11.2 L10.8 36.4 H7.8Z M12.8 34 H16.6 L16.2 36.4 H13.2Z" fill="#2A3157" stroke="${k}" stroke-width="${sw}" stroke-linejoin="round"/>
       ${glow('M8.1 35.6 H10.5 M13.5 35.6 H15.9',c,.5)}
     </svg>`.replace(/\n\s*/g,'');}
-  if(R.ufo)return `<svg viewBox="0 0 44 44" width="${w*1.3}" height="${w*1.3}"><ellipse cx="22" cy="16" rx="9" ry="9" fill="${R.win}" fill-opacity=".7" stroke="${k}" stroke-width="1.6"/><ellipse cx="22" cy="24" rx="20" ry="7" fill="${R.body}" stroke="${k}" stroke-width="1.6"/><circle cx="12" cy="24" r="1.8" fill="#FFD447"/><circle cx="22" cy="26" r="1.8" fill="#FF5A5F"/><circle cx="32" cy="24" r="1.8" fill="#FFD447"/><g class="flame"><path d="M15 30 L22 42 L29 30Z" fill="${R.flame}" opacity=".55"/></g></svg>`;
-  return `<svg viewBox="0 0 24 44" width="${w}" height="${Math.round(w*1.83)}"><path d="M12 1 C19 8 19 22 17 31 H7 C5 22 5 8 12 1Z" fill="${R.body}" stroke="${k}" stroke-width="1.6"/>${R.stripe?`<path d="M6.3 21 L17.7 18 M6.2 26 L17.4 23" stroke="${R.stripe}" stroke-width="2"/>`:''}<path d="M12 1 C15.5 4.5 17 8 17.5 11 H6.5 C7 8 8.5 4.5 12 1Z" fill="${R.nose}" stroke="${k}" stroke-width="1.6"/><circle cx="12" cy="17" r="3.4" fill="${R.win}" stroke="${k}" stroke-width="1.6"/><path d="M7 23 L2 31 V34 L7 31Z M17 23 L22 31 V34 L17 31Z" fill="${R.fin}" stroke="${k}" stroke-width="1.4" stroke-linejoin="round"/><g class="flame"><path d="M8.5 31 Q12 44 15.5 31Z" fill="${R.flame}"/><path d="M10 31 Q12 38 14 31Z" fill="#FFF8E6"/></g></svg>`;
+  if(R.ufo)return `<svg viewBox="0 0 44 44" width="${w*1.3}" height="${w*1.3}" style="overflow:visible">${R.glow?`<ellipse cx="22" cy="24" rx="24" ry="14" fill="${R.glow}" opacity=".28"/>`:''}<ellipse cx="22" cy="16" rx="9" ry="9" fill="${R.win}" fill-opacity=".7" stroke="${k}" stroke-width="1.6"/><ellipse cx="22" cy="24" rx="20" ry="7" fill="${R.body}" stroke="${k}" stroke-width="1.6"/><circle cx="12" cy="24" r="1.8" fill="#FFD447"/><circle cx="22" cy="26" r="1.8" fill="#FF5A5F"/><circle cx="32" cy="24" r="1.8" fill="#FFD447"/><g class="flame"><path d="M15 30 L22 42 L29 30Z" fill="${R.flame}" opacity=".55"/></g></svg>`;
+  return `<svg viewBox="0 0 24 44" width="${w}" height="${Math.round(w*1.83)}"${R.glow?' style="overflow:visible"':''}>${R.glow?`<ellipse cx="12" cy="22" rx="14" ry="22" fill="${R.glow}" opacity=".25"/>`:''}<path d="M12 1 C19 8 19 22 17 31 H7 C5 22 5 8 12 1Z" fill="${R.body}" stroke="${k}" stroke-width="1.6"/>${R.stripe?`<path d="M6.3 21 L17.7 18 M6.2 26 L17.4 23" stroke="${R.stripe}" stroke-width="2"/>`:''}<path d="M12 1 C15.5 4.5 17 8 17.5 11 H6.5 C7 8 8.5 4.5 12 1Z" fill="${R.nose}" stroke="${k}" stroke-width="1.6"/><circle cx="12" cy="17" r="3.4" fill="${R.win}" stroke="${k}" stroke-width="1.6"/><path d="M7 23 L2 31 V34 L7 31Z M17 23 L22 31 V34 L17 31Z" fill="${R.fin}" stroke="${k}" stroke-width="1.4" stroke-linejoin="round"/><g class="flame"><path d="M8.5 31 Q12 44 15.5 31Z" fill="${R.flame}"/><path d="M10 31 Q12 38 14 31Z" fill="#FFF8E6"/></g>${R.glow?`<path d="M3 7l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9zM21 12l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8zM3 36l.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7z" fill="#FFFFFF"/>`:''}</svg>`;
 }
 // ---------- extra character looks ----------
 Object.assign(LOOK,{
@@ -2169,7 +2189,7 @@ export const __test = {
   level, weakWeight, statusSecs, tierIndex, pb, tableScore, weekStart, dayKey, dayStart, weekKey, missedSchoolDays,
   streakInfo, bumpStreak, restoreStreak, STREAK_PRICE, STREAK_BUYBACK_DAYS, isSchoolDay, streakFromRounds, streakHTML, nextSchoolDay, scoreRound, gameStars, roundStars, boardStars, migrateStars, fixPlayer, newPlayerData,
   applySettings, applyState, csvCell, esc, med, acc, pick, makeQ, afterAnswer, challengeShare, facts, grewFact, newFactWeight,
-  finishRound, renderTop, renderShop, checkBadges, BADGES, medal, activeBadges, record, knowsTable, focusOf, weekAcc, trickyFacts, goalBoost, spaceName, TIERS, ORDER,
+  finishRound, renderTop, renderShop, rocketSVG, ROCKETS, checkBadges, BADGES, medal, activeBadges, record, knowsTable, focusOf, weekAcc, trickyFacts, goalBoost, spaceName, TIERS, ORDER,
   setTab, progressData, renderProgress, renderCompBox, renderMinBox, setComps(v) { COMPS = v; }, renderBoard, setBoardScope(v) { boardScope = v; },
   get S() { return S; }, get ALL() { return ALL; }, get G() { return G; },
   rowsFromPlayers, pSeries,
