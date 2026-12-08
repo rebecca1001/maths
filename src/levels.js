@@ -19,26 +19,31 @@ export function schoolYearKey(t = Date.now()) {
   return y + '-' + String((y + 1) % 100).padStart(2, '0');
 }
 
-// XP needed to go from `level` to `level + 1`. Fast at the start, then steady.
-export const xpToNext = (level) => 60 + 30 * (Math.max(1, level) - 1);
+// XP needed to go from `level` to `level + 1`: 60 at level 1, then 4% more at every level, so it keeps getting
+// harder (about 85 at level 10, 410 at level 50, 2,900 at level 100). Tuned for about 10 rounds a day at
+// ~75 XP a round: several levels in the first day, about one a day by level 50, reaching level 100 in roughly
+// 100 school days. There is no top level; it just keeps getting harder.
+export const XP_BASE = 60, XP_GROWTH = 1.04;
+export const xpToNext = (level) => Math.round(XP_BASE * Math.pow(XP_GROWTH, Math.max(1, Math.floor(level)) - 1));
 
 // Total XP needed to reach a level (level 1 = 0).
 export const xpAtLevel = (level) => {
-  const n = Math.max(1, Math.floor(level)) - 1;
-  return 60 * n + 15 * n * (n - 1);
+  let sum = 0;
+  for (let l = 1; l < Math.max(1, Math.floor(level)); l++) sum += xpToNext(l);
+  return sum;
 };
 
 // {level, into, need, frac}: current level, XP into it, XP the level takes, 0..1 bar fill.
 export function levelInfo(xp) {
   xp = Math.max(0, Number(xp) || 0);
-  let level = 1;
-  while (xp >= xpAtLevel(level + 1)) level++;
-  const into = xp - xpAtLevel(level), need = xpToNext(level);
+  let level = 1, floor = 0;
+  while (xp >= floor + xpToNext(level)) { floor += xpToNext(level); level++; }
+  const into = xp - floor, need = xpToNext(level);
   return { level, into, need, frac: Math.min(1, into / need) };
 }
 
 // Stars paid for reaching a level (small, so the shop still takes a while to clear).
-export const levelReward = (level) => 20 + 2 * level;
+export const levelReward = (level) => 10 + level;
 
 // Make sure the player has XP fields, and start fresh in a new school year.
 export function ensureXp(p, now = Date.now()) {

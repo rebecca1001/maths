@@ -131,8 +131,8 @@ npm run build   # outputs to dist/
 Kids see **Lv N** and a thin progress bar in the top bar (between the logo and the name), and the same bar on the results screen, never the XP numbers. The XP is stored on the player (`xp`, `xpYear`, `lvlPaid`), so there is **no database change**: `student_save` keeps unknown fields.
 
 - **XP comes from doing things, not from stars:** finishing a round 30, each right answer 2, more right answers than any earlier round 25, first round of the day 25, buying a character or rocket 50, each new badge 50, each rank-up 100.
-- **Curve:** the XP from level L to L+1 is 60 + 30 x (L - 1). About one round to Level 2, about 20 rounds to Level 10.
-- **Level-up pays stars** (20 + 2 x level) straight into the balance, once per level (`lvlPaid` stops double payment). Round stars and the leaderboards are untouched.
+- **Curve (tuned for about 10 rounds a day):** the XP for each level is 60 at level 1 and 4% more at every level after (about 85 at level 10, 410 at level 50, 2,900 at level 100), so it keeps getting harder. Several levels on day 1, about one a day by level 50, level 100 in roughly 100 school days. No top level.
+- **Level-up pays stars** (10 + level) straight into the balance, once per level (`lvlPaid` stops double payment). Round stars and the leaderboards are untouched.
 - **Resets every school year (1 September):** XP and level go back to 0. Stars, characters, rockets and badges stay.
 - Code: `src/levels.js` (pure functions and the XP numbers), hooks in `src/game.js` (`finishRound`, the shop buy handler, `checkBadges`, `fixPlayer`, `renderLevel`, `showResLevel`, `celebrateLevel`). Tests: `tests/levels.test.js`, `tests/levels-game.test.js`.
 - XP is saved by the child's device and not validated by the server, so it must not drive prizes or competitions until it is.

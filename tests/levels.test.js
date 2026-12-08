@@ -14,27 +14,38 @@ describe('school year key', () => {
 });
 
 describe('level curve', () => {
-  it('matches the planned numbers', () => {
+  it('starts at 60 XP and gets harder at every level', () => {
     expect(xpToNext(1)).toBe(60);
-    expect(xpToNext(2)).toBe(90);
     expect(xpAtLevel(1)).toBe(0);
     expect(xpAtLevel(2)).toBe(60);
-    expect(xpAtLevel(10)).toBe(1620);
-    expect(xpAtLevel(20)).toBe(6270);
+    for (let l = 1; l < 150; l++) expect(xpToNext(l + 1)).toBeGreaterThan(xpToNext(l));
+    expect(xpToNext(10)).toBeGreaterThan(xpToNext(1));
+    expect(xpToNext(100)).toBeGreaterThan(20 * xpToNext(10));
   });
   it('xpAtLevel agrees with summing xpToNext', () => {
     let sum = 0;
-    for (let l = 1; l <= 60; l++) { expect(xpAtLevel(l)).toBe(sum); sum += xpToNext(l); }
+    for (let l = 1; l <= 120; l++) { expect(xpAtLevel(l)).toBe(sum); sum += xpToNext(l); }
   });
   it('level 2 after one ordinary round', () => {
     const round = XP_GAIN.round + XP_GAIN.correct * 18 + XP_GAIN.firstToday;
     expect(levelInfo(round).level).toBeGreaterThanOrEqual(2);
   });
+  it('pacing for about 10 rounds a day (~75 XP a round)', () => {
+    const perDay = 10 * 75 + XP_GAIN.firstToday;
+    expect(levelInfo(perDay).level).toBeGreaterThanOrEqual(5);      // a good first day
+    expect(levelInfo(perDay).level).toBeLessThanOrEqual(15);
+    expect(levelInfo(5 * perDay).level).toBeGreaterThan(levelInfo(perDay).level);
+    const L100 = xpAtLevel(100) / perDay;                            // school days to reach level 100
+    expect(L100).toBeGreaterThan(80); expect(L100).toBeLessThan(130);
+    // slows down: levels gained in the first 10 days beat levels gained in days 90 to 100
+    const early = levelInfo(10 * perDay).level - levelInfo(0).level, late = levelInfo(100 * perDay).level - levelInfo(90 * perDay).level;
+    expect(early).toBeGreaterThan(late * 3);
+  });
   it('levelInfo reports progress inside a level', () => {
     expect(levelInfo(0)).toEqual({ level: 1, into: 0, need: 60, frac: 0 });
     expect(levelInfo(59).level).toBe(1);
-    const x = levelInfo(60 + 45);
-    expect(x.level).toBe(2); expect(x.into).toBe(45); expect(x.need).toBe(90); expect(x.frac).toBeCloseTo(0.5);
+    const x = levelInfo(60 + 31);
+    expect(x.level).toBe(2); expect(x.into).toBe(31); expect(x.need).toBe(xpToNext(2)); expect(x.frac).toBeCloseTo(31 / xpToNext(2));
   });
   it('is safe with bad input', () => {
     expect(levelInfo(undefined).level).toBe(1);
