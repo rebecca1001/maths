@@ -928,3 +928,20 @@ body.modalopen{overflow:hidden}
 .f-right{background:#24965A}.f-slow{background:#F2A12B}.f-wrong{background:#E5484D}.f-none{background:var(--h0)}
 .fleg{margin-top:8px}
 .fleg i.f-right{background:#24965A}.fleg i.f-slow{background:#F2A12B}.fleg i.f-wrong{background:#E5484D}.fleg i.f-none{background:var(--h0)}
+
+/* levels: "Level N" and a thin bar (the XP behind it is never shown) */
+.lvlbox{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px auto 8px;max-width:300px}
+.lvlbox:empty{display:none}
+.lvlnum{font-family:var(--display);font-weight:700;font-size:1.05rem;color:var(--muted);white-space:nowrap}
+.lvlnum b{color:var(--ink);font-size:1.25rem}
+.lvlbar{flex:1 1 auto;height:12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;min-width:90px}
+.lvlbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#8A5CFF,#3DB8FF);transition:width .6s ease-out}
+.lvlbadge{display:grid;place-items:center;align-content:center;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#B58CFF,#6A2FC2 75%);box-shadow:0 0 0 5px #4C1D9C,0 0 32px #8A5CFF;color:#fff;font-family:var(--display)}
+.lvlbadge span{font-size:.95rem;font-weight:700;opacity:.9;line-height:1}
+.lvlbadge b{font-size:3rem;line-height:1}
+@media (prefers-reduced-motion:reduce){.lvlbar i{transition:none!important}}
+.toplevel{display:flex;align-items:center;gap:10px;flex:1 1 130px;max-width:340px;margin:0 auto;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px}
+.toplevel .lvlnum{font-size:1rem;color:var(--ink)}
+.toplevel .lvlnum b{font-size:1.15rem}
+.toplevel .lvlbar{flex:1 1 auto;min-width:40px;height:14px}
+@media (max-width:640px){.toplevel{padding:6px 12px;gap:8px}}
