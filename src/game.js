@@ -3,6 +3,7 @@ import { api, randomPin } from './api.js';
 import { rowsFromPlayers, series as pSeries, chartHTML, miniHTML, cellsHTML } from './progress.js';
 import { HOME_SCHOOL_ID, homeStats, lastPlayedLabel, STATUS, factColour, factTip, roundsThisWeek, DEFAULT_TARGET, groupOf, MAX_MIN, minFor, hasOwnMin, roundsToday, withClassMin, withStudentMin, kidOf, withKid, effectiveSettings, classTables, daysPlayed, accuracy as accOf, correctPerMin, trend as trendOf } from './dashboard.js';
 import { pilotRows, pilotHeadline, weeklyText, weekLabel, shortDay } from './pilot.js';
+import { XP_GAIN, addXP, ensureXp, levelInfo, settleLevels, levelReward } from './levels.js';
 import { KINDS, PAID_PLANS, PLAN_NAMES, unit as cUnit, fmtNum, studentView, whenText, shortDate, lastDay, dayStr, PRESETS, PRIZES, TIMEFRAMES, niceNumber, suggestTargets } from './competitions.js';
 import { parseRoster, swapNames, usernameFromName } from './usernames.js';
 const TIERS=[{name:'Ground',max:Infinity},{name:'Clouds',max:9},{name:'Space',max:7.5},{name:'Orbit',max:6},{name:'Station',max:4.8},{name:'Moon',max:3.8},{name:'Mars',max:3},{name:'Jupiter',max:2.3},{name:'Saturn',max:1.8},{name:'Galaxy',max:1.35}];
@@ -550,7 +551,7 @@ function renderHome(){
    const hpos=HOME&&HOMEBOARD?HOMEBOARD.findIndex(x=>x.id===p.id):-1,top=HOME?30:10,rank=HOME?hpos:pos;
    $('playPts').innerHTML=`<span class="coin"></span><b class="num">${fmtN(boardStars(p))}</b> stars${rank>=0&&rank<top?` · <b>#${rank+1}</b>`:''}`;
   }
-  renderStreak(p);
+  renderStreak(p);renderLevel(p);
   {const j=journeyHTML(p);$('journey').innerHTML=j.track;$('journeyMsg').innerHTML=j.msg;}
   renderMinBox(p);
   {const g=S.goal,box=$('goalBox');box.hidden=!g;
@@ -832,6 +833,7 @@ function finishRound(keep){
   const p=P();
   if(!keep||g.n===0){save();renderHome();show('home');return}
   const before=tierIndex(statusSecs(p)),prevBest=pb(p);
+  const lv0=levelInfo(ensureXp(p).xp),prevMaxC=Math.max(0,...p.rounds.map(x=>x.c||0)),hadRounds=p.rounds.length>0;
   const r={d:Date.now(),c:g.c,n:g.n,ms:g.c?Math.round(g.ms/g.c):0,len:60,best:g.best||0,pts:0};
   const sc=scoreRound(r.c,r.n,r.ms);r.pts=sc.total;
   const base=Math.round(sc.total/10);let rankStars=0;
@@ -843,13 +845,18 @@ function finishRound(keep){
   p.rounds.push(r);if(p.rounds.length>60)p.rounds.shift();
   const stk=bumpStreak(p);
   const total=r.stars;p.coins+=total;p.maxCoins=Math.max(p.maxCoins||0,p.coins);save();
-  const after=tierIndex(statusSecs(p)),up=after>before&&before>=0;const newBadges=checkBadges(p);save();
+  const after=tierIndex(statusSecs(p)),up=after>before&&before>=0;const newBadges=checkBadges(p);
+  // hidden XP for what the child did this round (badge XP was added by checkBadges), then pay any new levels
+  addXP(p,XP_GAIN.round+XP_GAIN.correct*g.c+(hadRounds&&g.c>prevMaxC?XP_GAIN.best:0)+(stk.grew?XP_GAIN.firstToday:0)+(after>before?XP_GAIN.rank:0));
+  const lvUp=settleLevels(p);save();
   $('resTitle').textContent=g.c>=20?'Brilliant round!':g.c>=10?'Nice work!':'Round over';
   $('resCorrect').textContent=g.c;
   $('resStars').textContent=total;
   $('resTier').textContent=after<0?'No rank yet':TIERS[after].name;$('resTierBox').classList.toggle('up',up);
   $('resTierNote').textContent=up?' ▲':'';
   show('results');confettiBurst();SFX.end();
+  showResLevel(lv0,levelInfo(p.xp),lvUp.length>0);
+  if(lvUp.length)setTimeout(()=>celebrateLevel(lvUp),800);
   if(after>=0&&after>before)setTimeout(()=>celebrate(`<div class="ovart">${tierArt(after)}</div><span class="label">${before<0?'Your first rank':'Rank up!'}</span><h1>You reached ${TIERS[after].name}!</h1><p class="rankprize"><span class="coin"></span>+${rankReward(after)} stars</p><p class="muted">${after<TIERS.length-1?'Next stop: '+TIERS[after+1].name:'You made it to the very top!'}</p>`),900);
   if(stk.grew&&[3,5,10,15,20,30,50,100].includes(stk.count))setTimeout(()=>celebrate(`<div class="ovart bigflame">${FLAME}</div><span class="label">Streak!</span><h1>${stk.count} days in a row!</h1><p class="muted">${stk.usedFreeze?'Your streak freeze saved your streak this week. ':''}Keep coming back to grow your streak.</p>`),850);
   else if(stk.usedFreeze)setTimeout(()=>celebrate(`<div class="ovart bigflame">${ICE}</div><span class="label">Streak saved!</span><h1>Your streak freeze kicked in</h1><p class="muted">You missed a day, so your free freeze kept your ${stk.count}-day streak going. You get a new one each week.</p>`,'Phew!'),850);
@@ -915,10 +922,10 @@ function renderShop(){
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;shopTab=b.dataset.tab;renderShop()});
 $('shop').addEventListener('click',e=>{
   const p=P(),b=e.target.closest('button');if(!b)return;const C=CATS[shopTab];
-  if(b.dataset.buy){const it=C.list.find(x=>x.id===b.dataset.buy);if(!it||p.coins<it.cost)return;p.coins-=it.cost;C.owned(p).push(it.id);SFX.buy();
+  if(b.dataset.buy){const it=C.list.find(x=>x.id===b.dataset.buy);if(!it||p.coins<it.cost)return;p.coins-=it.cost;C.owned(p).push(it.id);SFX.buy();addXP(p,XP_GAIN.buy);const lvBuy=settleLevels(p);
     const R=RARITY[it.rarity],kind=shopTab==='skins'?'character':'rocket';
     celebrate(`<span class="label">New ${kind}!</span><div class="ovart unbox" style="--r1:${R.r1};--r2:${R.r2}">${C.pic(it.id)}</div><h1>${it.name}</h1><span class="rk" style="--r1:${R.r1};--r2:${R.r2}">${R.name}</span>`,'Use it!');
-    setTimeout(()=>{const nb=checkBadges(p);if(nb.length){save();celebrateBadges(nb)}},50)}
+    setTimeout(()=>{if(lvBuy.length)celebrateLevel(lvBuy);const nb=checkBadges(p),lv2=settleLevels(p);if(lv2.length)celebrateLevel(lv2);if(nb.length){save();celebrateBadges(nb)}else save()},50)}
   const id=b.dataset.buy||b.dataset.use;if(!id)return;
   C.set(p,id);save();applyWorld();renderShop();
 });
@@ -1169,7 +1176,9 @@ const BADGES=[
 ];
 function checkBadges(p){
   if(!p.badges){p.badges=BADGES.filter(b=>b.test(p)).map(b=>b.id);return []} // existing players: award quietly once
-  const fresh=BADGES.filter(b=>!p.badges.includes(b.id)&&b.test(p));fresh.forEach(b=>p.badges.push(b.id));return fresh;
+  const fresh=BADGES.filter(b=>!p.badges.includes(b.id)&&b.test(p));fresh.forEach(b=>p.badges.push(b.id));
+  if(fresh.length)addXP(p,XP_GAIN.badge*fresh.length); // hidden XP; the level-up (if any) is paid and shown at the next settleLevels
+  return fresh;
 }
 // ---------- colourful badge art ----------
 const BSTYLE={
@@ -1232,6 +1241,28 @@ function renderBadges(){
   $('badgeGrid').innerHTML=BADGES.map(b=>{const on=p.badges.includes(b.id),st=bstyle(b);
     let prog='';if(!on&&BPROG[b.id]){const [c,m]=BPROG[b.id](p);prog=`<span class="bprog" aria-label="${Math.min(c,m)} of ${m}"><i style="width:${Math.round(Math.min(1,c/m)*100)}%;background:${st.c[1]}"></i></span><span class="bnum num">${Math.min(c,m)} / ${m}</span>`}
     return `<div class="badge ${on?'on':''}" style="--bc:${st.c[0]};--bc2:${st.c[1]}">${medal(b,on,64)}<b>${b.name}</b><span class="muted">${b.desc}</span>${prog}</div>`}).join('');
+}
+// ---------- levels: kids see "Level N" and a thin bar, never the XP numbers (see levels.js) ----------
+function renderLevel(p){
+  const box=$('playLvl');if(!box)return;
+  const L=levelInfo(ensureXp(p).xp);
+  box.innerHTML=`<span class="lvlnum">Level <b class="num">${L.level}</b></span><span class="lvlbar" role="img" aria-label="Level ${L.level}, ${Math.round(L.frac*100)} percent of the way to the next level"><i style="width:${Math.round(L.frac*100)}%"></i></span>`;
+}
+// Results screen: the bar fills from where it was; on a level-up it fills to the end, then restarts in the new level.
+function showResLevel(from,to,levelled){
+  const box=$('resLevel');if(!box)return;
+  box.innerHTML=`<span class="lvlnum">Level <b class="num" id="resLvlNum">${from.level}</b></span><span class="lvlbar"><i id="resLvlFill" style="width:${Math.round(from.frac*100)}%"></i></span>`;
+  const fill=$('resLvlFill'),num=$('resLvlNum');
+  const set=(w,ms)=>{fill.style.transition=ms?`width ${ms}ms ease-out`:'none';fill.style.width=w+'%'};
+  setTimeout(()=>{
+    if(!levelled){set(Math.round(to.frac*100),700);return}
+    set(100,500);
+    setTimeout(()=>{num.textContent=to.level;set(0,0);void fill.offsetWidth;set(Math.round(to.frac*100),600)},650);
+  },350);
+}
+function celebrateLevel(levels){
+  const top=levels[levels.length-1],stars=levels.reduce((s,l)=>s+levelReward(l),0);
+  celebrate(`<div class="ovart"><div class="lvlbadge"><span>Level</span><b class="num">${top}</b></div></div><span class="label">Level up!</span><h1>You reached Level ${top}!</h1><p class="rankprize"><span class="coin"></span>+${stars} stars</p><p class="muted">Keep playing to level up again.</p>`);
 }
 function celebrateBadges(list){
   list.slice(0,3).forEach(b=>celebrate(`<div class="ovart">${medal(b,true,110)}</div><span class="label">New badge!</span><h1>${b.name}</h1><p class="muted">${b.desc}</p>`));
@@ -2072,7 +2103,8 @@ function fixPlayer(p){
   const facts={};if(p.facts&&typeof p.facts==='object'&&!Array.isArray(p.facts))for(const [k,f] of Object.entries(p.facts))if(f&&Array.isArray(f.r)&&Array.isArray(f.t))facts[k]=f;
   p.facts=facts;p.rounds=arr(p.rounds,[]).filter(r=>r&&typeof r==='object');
   p.badges=arr(p.badges,[]).filter(b=>b!=='duelwin');delete p.seenBattles;migrateStars(p);
-  if((!p.daily||!p.daily.lastT)&&p.rounds.length)p.daily=streakFromRounds(p.rounds);return p}
+  if((!p.daily||!p.daily.lastT)&&p.rounds.length)p.daily=streakFromRounds(p.rounds);
+  ensureXp(p);return p}
 
 // ---------- boot ----------
 export async function boot(){
@@ -2096,7 +2128,7 @@ export const __test = {
   level, weakWeight, statusSecs, tierIndex, pb, tableScore, weekStart, dayKey, dayStart, weekKey, missedSchoolDays,
   streakInfo, bumpStreak, restoreStreak, STREAK_PRICE, STREAK_BUYBACK_DAYS, isSchoolDay, streakFromRounds, streakHTML, nextSchoolDay, scoreRound, gameStars, roundStars, boardStars, migrateStars, fixPlayer, newPlayerData,
   applySettings, applyState, csvCell, esc, med, acc, pick, makeQ, afterAnswer, challengeShare, facts, grewFact, newFactWeight,
-  checkBadges, BADGES, record, knowsTable, focusOf, weekAcc, trickyFacts, goalBoost, spaceName, TIERS, ORDER,
+  finishRound, renderLevel, renderShop, checkBadges, BADGES, record, knowsTable, focusOf, weekAcc, trickyFacts, goalBoost, spaceName, TIERS, ORDER,
   setTab, progressData, renderProgress, renderCompBox, renderMinBox, setComps(v) { COMPS = v; }, renderBoard, setBoardScope(v) { boardScope = v; },
   get S() { return S; }, get ALL() { return ALL; }, get G() { return G; },
   rowsFromPlayers, pSeries,

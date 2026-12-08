@@ -126,6 +126,17 @@ PGHOST=localhost PGPORT=5432 PGUSER=postgres npm run test:db
 npm run build   # outputs to dist/
 ```
 
+## Levels (Dec 2026)
+
+Kids see **Level N** and a thin bar on the Play screen and the results screen, never the XP numbers. The XP is stored on the player (`xp`, `xpYear`, `lvlPaid`), so there is **no database change**: `student_save` keeps unknown fields.
+
+- **XP comes from doing things, not from stars:** finishing a round 30, each right answer 2, more right answers than any earlier round 25, first round of the day 25, buying a character or rocket 50, each new badge 50, each rank-up 100.
+- **Curve:** the XP from level L to L+1 is 60 + 30 x (L - 1). About one round to Level 2, about 20 rounds to Level 10.
+- **Level-up pays stars** (20 + 2 x level) straight into the balance, once per level (`lvlPaid` stops double payment). Round stars and the leaderboards are untouched.
+- **Resets every school year (1 September):** XP and level go back to 0. Stars, characters, rockets and badges stay.
+- Code: `src/levels.js` (pure functions and the XP numbers), hooks in `src/game.js` (`finishRound`, the shop buy handler, `checkBadges`, `fixPlayer`, `renderLevel`, `showResLevel`, `celebrateLevel`). Tests: `tests/levels.test.js`, `tests/levels-game.test.js`.
+- XP is saved by the child's device and not validated by the server, so it must not drive prizes or competitions until it is.
+
 ## Progress curves
 Teachers see a **Class progress** curve on the Students tab. School admins see a **School progress** curve and one line per class on the School page. The owner sees every school and class on **All schools**. They show whether students are getting faster and getting more answers right per round (minutes played are not counted): average correct answers per round and seconds per correct answer, by week, for the last 10 weeks. Each student counts equally, rounds under 8 answers are ignored, and demo students and archived classes are left out. School and owner curves come from `school_progress()` / `super_progress()` (migration `20261109000000_progress_curves.sql`); the class curve is worked out in the browser (`src/progress.js`).
 

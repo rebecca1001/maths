@@ -1,0 +1,72 @@
+import { describe, it, expect, beforeAll, vi } from 'vitest';
+import { __test as g } from '../src/game.js';
+import { loadPlayer, startRound } from './helpers.js';
+import { levelInfo, XP_GAIN, levelReward } from '../src/levels.js';
+
+const $ = id => document.getElementById(id);
+// jsdom has no canvas: give the confetti a do-nothing drawing context.
+beforeAll(() => {
+  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => ctx), set: (t, k, v) => ((t[k] = v), true) });
+  window.HTMLCanvasElement.prototype.getContext = () => ctx;
+  vi.stubGlobal('requestAnimationFrame', () => 0);
+});
+
+describe('levels in the game', () => {
+  it('a finished round gives hidden XP, pays the level, and shows the bar', () => {
+    const p = loadPlayer({});
+    expect(p.xp).toBe(0);
+    startRound({ c: 15, n: 16, ms: 15 * 3000 });
+    const coins0 = p.coins || 0;
+    g.finishRound(true);
+    // 30 for the round + 2 x 15 right + 25 for the first round today (+ badge XP if any badge was earned)
+    expect(p.xp).toBeGreaterThanOrEqual(XP_GAIN.round + XP_GAIN.correct * 15 + XP_GAIN.firstToday);
+    expect(levelInfo(p.xp).level).toBeGreaterThanOrEqual(2);
+    expect(p.lvlPaid).toBe(levelInfo(p.xp).level);
+    expect(p.coins - coins0).toBeGreaterThanOrEqual(levelReward(2));
+    const box = $('resLevel').textContent;
+    expect(box).toContain('Level');
+    expect(box).not.toMatch(/\bxp\b/i);
+  });
+  it('a second round the same day does not repeat the first-round-of-the-day bonus', () => {
+    const p = loadPlayer({});
+    startRound({ c: 10, n: 10, ms: 10 * 3000 }); g.finishRound(true);
+    const xp1 = p.xp;
+    startRound({ c: 10, n: 10, ms: 10 * 3000 }); g.finishRound(true);
+    expect(p.xp - xp1).toBeLessThan(XP_GAIN.round + XP_GAIN.correct * 10 + XP_GAIN.firstToday);
+    expect(p.xp - xp1).toBeGreaterThanOrEqual(XP_GAIN.round + XP_GAIN.correct * 10);
+  });
+  it('an abandoned round gives no XP', () => {
+    const p = loadPlayer({});
+    startRound({ c: 0, n: 0, ms: 0 }); g.finishRound(true);
+    expect(p.xp).toBe(0);
+  });
+  it('home shows Level N and a bar, never the XP numbers', () => {
+    const p = loadPlayer({ xp: 100, xpYear: '2026-27' });
+    p.xpYear = require_year();
+    g.renderLevel(p);
+    const html = $('playLvl').innerHTML;
+    expect(html).toContain('Level');
+    expect($('playLvl').textContent).not.toMatch(/\d+\s*\/\s*\d+/);
+  });
+});
+function require_year() { const d = new Date(); const y = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1; return y + '-' + String((y + 1) % 100).padStart(2, '0'); }
+
+describe('levels and the shop', () => {
+  it('buying a character gives hidden XP and can level the child up', () => {
+    const p = loadPlayer({ coins: 1000 });
+    g.renderShop();
+    const buy = document.querySelector('#shop button[data-buy="mint"]');
+    expect(buy).toBeTruthy();
+    const coins0 = p.coins;
+    buy.click();
+    expect(p.owned).toContain('mint');
+    expect(p.xp).toBeGreaterThanOrEqual(XP_GAIN.buy);
+    // 50 XP is not yet level 2 (60 needed), so no bonus stars; the price was simply paid
+    expect(p.coins).toBe(coins0 - 150);
+    // a second purchase crosses 60 XP: level 2 is paid on top of the price
+    g.renderShop();
+    document.querySelector('#shop button[data-buy="ninja"]').click();
+    expect(levelInfo(p.xp).level).toBeGreaterThanOrEqual(2);
+    expect(p.coins).toBe(coins0 - 150 - 400 + levelReward(2));
+  });
+});
