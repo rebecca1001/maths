@@ -286,7 +286,7 @@ function rocketSVG(id,w){
 Object.assign(LOOK,{
   alien:    {skin:'#7BE07B',hair:'#7BE07B',suit:'#2B2F45',panel:'#7BE07B',boot:'#16182A',visor:'clear'},
   solar:    {suit:'#FF8A3D',panel:'#FFE45C',boot:'#8C2E0A',visor:'gold',comet:true,sparkle:true},
-  cyber:    {suit:'#141626',panel:'#3BFF9E',boot:'#0A0B14',visor:'dark',sparkle:true},
+  cyber:    {suit:'#141626',panel:'#3BFF9E',boot:'#0A0B14',visor:'dark',sparkle:true,elite:true,metal:'#7DFFC4',metal2:'#0F8A5A',crest:'crown2',cape:'#0A3D2A'},
   gcommander:{skin:'#8D5A3B',hair:'#1E1E28',suit:'#FFD15C',panel:'#3DE0FF',boot:'#8A5A00',visor:'clear',elite:true,crest:'crown2',cape:'#1F2A6B'},
   scout:    {skin:'#C68642',hair:'#2A1A12',suit:'#FFF3B0',panel:'#FF8A3D',boot:'#8C5A1E',visor:'clear'},
   rosy:     {skin:'#F2C9A0',hair:'#C2507A',suit:'#FFE0EC',panel:'#FF5CC8',boot:'#6B2A55',visor:'clear'},
@@ -297,8 +297,8 @@ Object.assign(LOOK,{
   supernova:{skin:'#F5D3B5',hair:'#FF5CC8',suit:'#2A1A5E',panel:'#FF5CC8',boot:'#14083A',visor:'pink',comet:true,sparkle:true},
   magma:    {suit:'#2A1A1A',panel:'#FF7A1A',boot:'#7A2A0A',visor:'gold',sparkle:true},
   aurora:   {skin:'#D9A274',hair:'#6EF2C1',suit:'#0F6B4A',panel:'#6EF2C1',boot:'#06382A',visor:'clear',flake:true,cape:'#1B1D4B'},
-  voidwalker:{suit:'#14183A',panel:'#8A5CFF',boot:'#07081A',visor:'dark',sparkle:true,cape:'#8A5CFF',comet:true},
-  phoenix:  {skin:'#7A4A2E',hair:'#FFE45C',suit:'#FF5A1A',panel:'#FFE45C',boot:'#7A1A0A',visor:'clear',sparkle:true,comet:true,cape:'#B3122B'},
+  voidwalker:{suit:'#14183A',panel:'#8A5CFF',boot:'#07081A',visor:'dark',sparkle:true,comet:true,elite:true,metal:'#C79BFF',metal2:'#4B23A8',crest:'crown2',cape:'#4B23A8'},
+  phoenix:  {skin:'#7A4A2E',hair:'#FFE45C',suit:'#FF5A1A',panel:'#FFE45C',boot:'#7A1A0A',visor:'clear',sparkle:true,comet:true,elite:true,metal:'#FFD15C',metal2:'#D9600F',crest:'crown2',cape:'#B3122B'},
   diamond:  {skin:'#F5D3B5',hair:'#1E1E28',suit:'#E6F8FF',panel:'#3DE0FF',boot:'#2F6FD1',visor:'clear',elite:true,metal:'#BFEFFF',metal2:'#2F6FD1',crest:'crown2',cape:'#2F6FD1'}
 });
 // every shelf runs Common -> Legendary, cheapest first
