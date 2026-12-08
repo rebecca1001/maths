@@ -17,7 +17,7 @@ describe('minimum rounds each time they play', () => {
     st = withClassMin(st, 4); expect(minFor(st, 'a')).toBe(5); expect(minFor(st, 'c')).toBe(4); // class change keeps own numbers
     st = withStudentMin(st, 'a', null); st = withStudentMin(st, 'b', null); expect(minFor(st, 'a')).toBe(4); expect(st.minFor).toBeUndefined();
     expect(minFor({}, 'x')).toBe(0); expect(minFor(null, 'x')).toBe(0);
-    expect(minFor(withClassMin({}, 99), 'x')).toBe(10); expect(minFor(withClassMin({}, -2), 'x')).toBe(0);
+    expect(minFor(withClassMin({}, 99), 'x')).toBe(30); expect(minFor(withClassMin({}, -2), 'x')).toBe(0);
   });
   it('counts only today\'s rounds', () => expect(roundsToday([r(0, 1, 1), r(0, 1, 1), r(1, 1, 1), r(3, 1, 1)], NOW)).toBe(2));
 });
@@ -81,41 +81,51 @@ describe('screens (demo mode)', () => {
     expect(document.getElementById('school').hidden).toBe(false);
     expect(document.getElementById('grown').hidden).toBe(true);
   });
-  it('teacher view: no group cards; class minimum, Today column, own minimum per student', async () => {
+  it('teacher page: three steps in order, list columns, rounds per day (class and one student)', async () => {
     const err = vi.spyOn(console, 'error');
     await api.teacherSignIn('t@demo.ca', 'password123');
-    history.pushState({}, '', '/?teacher=1'); await boot(); await new Promise((res) => setTimeout(res, 60));
-    expect(document.getElementById('grown').hidden).toBe(false);
-    const k = document.getElementById('kpis');
-    expect(k.querySelector('[data-group]')).toBeNull();
-    expect(k.textContent).not.toMatch(/Not playing|Flying|On track/);
-    expect(document.getElementById('exportCsv')).toBeNull();
-    expect(document.querySelector('[data-gtab="comp"]')).toBeNull();
-    const head = document.querySelector('#tbl thead').textContent;
-    expect(head).toMatch(/Today/); expect(head).not.toMatch(/Group/);
-    // whole class: 3 rounds
-    const sel = document.getElementById('minClass'); sel.value = '3'; sel.dispatchEvent(new Event('change', { bubbles: true }));
-    await new Promise((res) => setTimeout(res, 30));
-    const cls = (await api.listClasses())[0];
-    expect(cls.settings.minRounds).toBe(3);
-    expect(document.querySelector('#kpis .mintoday').textContent).toMatch(/of \d+/);
-    expect(document.querySelectorAll('#tbl .mincell').length).toBeGreaterThan(0);
-    // one student: 5 rounds
-    document.querySelector('#tbl tbody tr[data-id]').click(); await new Promise((res) => setTimeout(res, 10));
-    const id = document.querySelector('#tbl tbody tr.sel').dataset.id;
-    const one = document.getElementById('gdMin'); one.value = '5'; one.dispatchEvent(new Event('change', { bubbles: true }));
-    await new Promise((res) => setTimeout(res, 30));
-    expect((await api.listClasses())[0].settings.minFor[id]).toBe(5);
-    expect(document.querySelector(`#tbl tr[data-id="${id}"] .mincell`).textContent).toMatch(/\/ 5/);
-    expect(document.getElementById('kpis').textContent).toMatch(/1 student has their own number/);
-    // back to the class number
-    const again = document.getElementById('gdMin'); again.value = 'class'; again.dispatchEvent(new Event('change', { bubbles: true }));
-    await new Promise((res) => setTimeout(res, 30));
-    expect((await api.listClasses())[0].settings.minFor).toBeUndefined();
-    // the owner gets a school picker; their own school is marked and nothing is view-only
-    expect(document.getElementById('gSchoolWrap').hidden).toBe(false);
-    expect(document.getElementById('gSchool').textContent).toMatch(/\(yours\)/);
-    expect(document.getElementById('grown').classList.contains('viewonly')).toBe(false);
+    history.pushState({}, '', '/?teacher=1'); await boot(); await new Promise((res) => setTimeout(res, 60)); g.toClasses();
+    const $ = (id) => document.getElementById(id);
+    expect($('grown').hidden).toBe(false);
+    // order: add students, then the list, then class settings, then More
+    const order = ['step1', 'step2', 'step3'].map((id) => $(id));
+    order.forEach((el, i) => { if (i) expect(order[i - 1].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); });
+    expect(document.querySelector('[data-gtab]')).toBeNull();            // no tabs, no weekly goal
+    expect($('goalCard')).toBeNull();
+    expect($('step1').contains($('showCards'))).toBe(true);              // Print login cards sits in step 1
+    expect($('more')).toBeNull();                                        // no More section
+    expect($('acctPanel').hidden).toBe(true); $('gAcctBtn').click(); expect($('acctPanel').hidden).toBe(false);
+    const head = $('tbl').querySelector('thead').textContent;
+    expect(head).toMatch(/Student/); expect(head).toMatch(/Status/); expect(head).toMatch(/Rounds today/); expect(head).toMatch(/Rounds this week/); expect(head).not.toMatch(/Accuracy|Days|Trend/);
+    // only the three status words, ever
+    const words = new Set([...$('tbl').querySelectorAll('.stag')].map((x) => x.textContent));
+    for (const w of words) expect(['Not playing', 'Needs help', 'On track']).toContain(w);
+    // whole class: rounds per day, saved with the button, loads again next time
+    expect(Number($('rdVal').value)).toBe(10);                           // default 10 the first time
+    $('rdPlus').click(); $('rdPlus').click(); $('saveClass').click();
+    await new Promise((res) => setTimeout(res, 40));
+    let cls = (await api.listClasses())[0];
+    expect(cls.settings.minRounds).toBe(12);
+    await boot(); await new Promise((res) => setTimeout(res, 60));
+    expect(Number($('rdVal').value)).toBe(12);                           // the saved number loads
+    // one student: open Settings, own number, save, then reset to the class values
+    $('tbl').querySelector('[data-settings]').click(); await new Promise((res) => setTimeout(res, 10));
+    expect($('kidModal').hidden).toBe(false);
+    const id = $('tbl').querySelector('[data-settings]').dataset.settings;
+    expect($('kmHint').textContent).toBe('same as class');
+    $('kmMinus').click(); $('kmMinus').click();
+    expect($('kmHint').textContent).toBe('own number');
+    $('kmSave').click(); await new Promise((res) => setTimeout(res, 40));
+    expect($('kidModal').hidden).toBe(true);
+    expect((await api.listClasses())[0].settings.minFor[id]).toBe(10);
+    $('tbl').querySelector(`[data-settings="${id}"]`).click(); await new Promise((res) => setTimeout(res, 10));
+    $('kmReset').click(); await new Promise((res) => setTimeout(res, 40));
+    cls = (await api.listClasses())[0];
+    expect(cls.settings.minFor).toBeUndefined(); expect(cls.settings.kids).toBeUndefined();
+    expect($('gSchoolWrap').hidden).toBe(false);                         // the super admin's school dropdown
+    expect($('pickbar').hidden).toBe(false);
+    expect($('gSchool').options.length).toBeGreaterThan(0);
+    expect($('grown').classList.contains('viewonly')).toBe(false);
     expect(err).not.toHaveBeenCalled();
     history.pushState({}, '', '/');
   });
@@ -196,14 +206,27 @@ describe('streak message on a day with no school', () => {
   });
 });
 
-import { groupOf as _groupOf } from '../src/dashboard.js';
-describe('status label', () => {
-  const now = Date.now(), r = (daysAgo, c, n) => ({ d: now - daysAgo * 864e5, c, n, len: 60 });
-  it('not playing / needs help / on track / flying', () => {
-    expect(_groupOf([], now)).toBe('none');
-    expect(_groupOf([r(1, 5, 10)], now)).toBe('help');
-    expect(_groupOf([r(1, 9, 10)], now)).toBe('ok');
-    expect(_groupOf([r(0, 10, 10), r(1, 10, 10), r(2, 10, 10)], now)).toBe('flying');
+import { groupOf as _groupOf, roundsThisWeek as _week, schoolDaysDone as _done } from '../src/dashboard.js';
+describe('status label: Not playing / Needs help / On track over the last 7 days', () => {
+  const fri = new Date(2026, 10, 20, 15).getTime(), mon = new Date(2026, 10, 23, 9).getTime(), sat = new Date(2026, 10, 21, 10).getTime();
+  const day = (now, back, h = 10) => { const d = new Date(now); d.setDate(d.getDate() - back); d.setHours(h, 0, 0, 0); return d.getTime(); };
+  const round = (d, c, n = 20) => ({ d, c, n, len: 60 });
+  it('counts school days finished this week, not today', () => {
+    expect(_done(mon)).toBe(0); expect(_done(fri)).toBe(4); expect(_done(sat)).toBe(5);
+  });
+  it('rounds this week start on Monday', () => {
+    expect(_week([round(day(fri, 4), 10), round(day(fri, 1), 10), round(day(fri, 6), 10)], fri)).toBe(2);
+  });
+  it('never played or nothing in 7 days = Not playing', () => {
+    expect(_groupOf([], mon)).toBe('none');
+    expect(_groupOf([round(day(fri, 9), 19)], fri)).toBe('none');
+  });
+  it('under 80% right = Needs help', () => {
+    expect(_groupOf([round(day(fri, 1), 15)], fri)).toBe('help');        // 75%
+  });
+  it('80%+ = On track (no Flying label)', () => {
+    expect(_groupOf([round(day(fri, 1), 17)], fri)).toBe('ok');          // 85%
+    expect(_groupOf([1, 2, 3].map((b) => round(day(fri, b), 19)), fri)).toBe('ok');   // 95% over 3 days
   });
 });
 
@@ -257,5 +280,73 @@ describe('streak buy-back window', () => {
     expect(g.streakInfo(lp(), at(11, 13)).lost).toBe(6);  // 7 days after
     expect(g.streakInfo(lp(), at(11, 14)).lost).toBe(0);  // 8 days after
     const p = lp(); expect(g.restoreStreak(p, at(11, 20))).toBe(false); expect(p.coins).toBe(900);
+  });
+});
+
+import { factColour, factTip } from '../src/dashboard.js';
+describe('fact grid colours', () => {
+  it('not tried, wrong, slow, right', () => {
+    expect(factColour(undefined)).toBe('none');
+    expect(factColour({ r: [], t: [] })).toBe('none');
+    expect(factColour({ r: [1, 0, 0, 1], t: [1500, 1500, 1500, 1500] })).toBe('wrong');     // 50% right
+    expect(factColour({ r: [true, true, true, true, false], t: [5000, 4000, 4500, 3900, 6000] })).toBe('slow');   // 80% right, ~4.5 s
+    expect(factColour({ r: [1, 1, 1], t: [1200, 1800, 2500] })).toBe('right');
+  });
+  it('tooltip says how many right and the typical time', () => {
+    expect(factTip(7, 8, { r: [1, 1, 0, 1], t: [2000, 2200, 2400, 1800] })).toBe('7 × 8: 3 of 4 right, 2.1 s');
+    expect(factTip(3, 4, null)).toBe('3 × 4: not tried yet');
+  });
+});
+
+import { homeStats, HOME_SCHOOL_ID } from '../src/dashboard.js';
+describe('owner view: home plans', () => {
+  const now = new Date(2026, 11, 2, 12).getTime(), D = 864e5;
+  const classes = [{ id: 'h1', school_id: HOME_SCHOOL_ID }, { id: 'h2', school_id: HOME_SCHOOL_ID }, { id: 'w1', school_id: 'walnut' }];
+  const stu = (id, class_id, extra) => ({ id, class_id, name: 'Kid ' + id, rounds: 0, days: [], stars: 0, ...extra });
+  it('counts only children in the hidden home school', () => {
+    const h = homeStats([stu('a', 'h1'), stu('b', 'h2'), stu('c', 'w1', { rounds: 50, last_round: now })], classes, now);
+    expect(h.accounts).toBe(2); expect(h.played).toBe(0); expect(h.rounds).toBe(0); expect(h.rows.map((r) => r.status)).toEqual(['never', 'never']);
+  });
+  it('new this week, played, active in 7 days, and the free month end', () => {
+    const h = homeStats([
+      stu('a', 'h1', { created_at: new Date(now - 1 * D).toISOString(), rounds: 5, last_round: now - 2 * D, days: ['2026-11-30'], stars: 40 }),
+      stu('b', 'h2', { created_at: new Date(now - 20 * D).toISOString(), rounds: 3, last_round: now - 15 * D }),
+    ], classes, now);
+    expect(h.accounts).toBe(2); expect(h.newThisWeek).toBe(1); expect(h.played).toBe(2); expect(h.active7).toBe(1); expect(h.rounds).toBe(8);
+    expect(h.rows[0].status).toBe('active'); expect(h.rows[1].status).toBe('slipping');
+    expect(h.rows[0].freeMonthEnds).toBe(now - 1 * D + 30 * D);
+  });
+  it('the owner page has a Home plans card that says so when there are none', async () => {
+    await api.teacherSignIn('t@demo.ca', 'password123');
+    history.pushState({}, '', '/?teacher=1'); await boot(); await new Promise((res) => setTimeout(res, 60));
+    document.getElementById('gSuperBtn').click(); await new Promise((res) => setTimeout(res, 150));
+    expect(document.getElementById('xHomeCard')).not.toBeNull();
+    expect(document.getElementById('xHomeTiles').textContent).toMatch(/Home accounts/);
+    expect(document.getElementById('xHome').textContent).toMatch(/No home accounts yet/);
+    history.pushState({}, '', '/');
+  });
+  it('the owner lands on All schools after sign-in, with no My classes button', async () => {
+    await api.teacherSignIn('t@demo.ca', 'password123');
+    history.pushState({}, '', '/?teacher=1'); await boot(); await new Promise((res) => setTimeout(res, 150));
+    expect(document.getElementById('super').hidden).toBe(false);
+    expect(document.getElementById('grown').hidden).toBe(true);
+    expect(document.getElementById('xBack')).toBeNull();
+    history.pushState({}, '', '/');
+  });
+  it('owner page is one page with two tabs: Schools (default) and Home plans', async () => {
+    await api.teacherSignIn('t@demo.ca', 'password123');
+    history.pushState({}, '', '/?teacher=1'); await boot(); await new Promise((res) => setTimeout(res, 60));
+    document.getElementById('gSuperBtn').click(); await new Promise((res) => setTimeout(res, 150));
+    expect(document.getElementById('xSchoolsTab').hidden).toBe(false);
+    expect(document.getElementById('xHomeTab').hidden).toBe(true);
+    expect(document.getElementById('xSchoolsTitle').textContent).toMatch(/How each school is doing/);
+    expect(document.getElementById('xAllBtn')).toBeNull();
+    document.getElementById('xTabHome').click();
+    expect(document.getElementById('xSchoolsTab').hidden).toBe(true);
+    expect(document.getElementById('xHomeTab').hidden).toBe(false);
+    expect(document.getElementById('xH1').textContent).toBe('Home plans');
+    document.getElementById('xTabSchools').click();
+    expect(document.getElementById('xSchoolsTab').hidden).toBe(false);
+    history.pushState({}, '', '/');
   });
 });

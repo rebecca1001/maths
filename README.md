@@ -126,6 +126,17 @@ PGHOST=localhost PGPORT=5432 PGUSER=postgres npm run test:db
 npm run build   # outputs to dist/
 ```
 
+## Levels (Dec 2026)
+
+Kids see **Lv N** and a thin progress bar in the top bar (between the logo and the name), and the same bar on the results screen, never the XP numbers. The XP is stored on the player (`xp`, `xpYear`, `lvlPaid`), so there is **no database change**: `student_save` keeps unknown fields.
+
+- **XP comes from doing things, not from stars:** finishing a round 30, each right answer 2, more right answers than any earlier round 25, first round of the day 25, buying a character or rocket 50, each new badge 50, each rank-up 100.
+- **Curve (tuned for about 10 rounds a day):** the XP for each level is 130 at level 1, about 270 at level 10, 585 at level 50, 740 at level 75 and 880 at level 100 (rounded to 5). It rises quickly at first and then flattens, so it is always a little harder than the level before but never a wall. About level 5 on day 1, level 27 after 10 days, level 100 in roughly 70 school days. No top level. The numbers are `XP_BASE`, `XP_STEP`, `XP_POWER` in `src/levels.js`.
+- **Level-up pays stars** (10 + level) straight into the balance, once per level (`lvlPaid` stops double payment). Round stars and the leaderboards are untouched.
+- **Resets every school year (1 September):** XP and level go back to 0. Stars, characters, rockets and badges stay.
+- Code: `src/levels.js` (pure functions and the XP numbers), hooks in `src/game.js` (`finishRound`, the shop buy handler, `checkBadges`, `fixPlayer`, `renderLevel`, `showResLevel`, `celebrateLevel`). Tests: `tests/levels.test.js`, `tests/levels-game.test.js`.
+- XP is saved by the child's device and not validated by the server, so it must not drive prizes or competitions until it is.
+
 ## Progress curves
 Teachers see a **Class progress** curve on the Students tab. School admins see a **School progress** curve and one line per class on the School page. The owner sees every school and class on **All schools**. They show whether students are getting faster and getting more answers right per round (minutes played are not counted): average correct answers per round and seconds per correct answer, by week, for the last 10 weeks. Each student counts equally, rounds under 8 answers are ignored, and demo students and archived classes are left out. School and owner curves come from `school_progress()` / `super_progress()` (migration `20261109000000_progress_curves.sql`); the class curve is worked out in the browser (`src/progress.js`).
 
