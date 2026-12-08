@@ -90,5 +90,20 @@ describe('badges', () => {
     p.daily = { best: 5 }; expect(g.checkBadges(p).map(b => b.id)).toContain('streak5');
   });
   it('perfect round needs 10+ right with no mistakes', () => { const p = { ...base(), badges: [], rounds: [{ c: 9, n: 9, ms: 3000 }] }; expect(g.checkBadges(p).map(b => b.id)).not.toContain('perfect'); });
+  it('new badges: streak days, big combo, lightning, stars, shop and ranks', () => {
+    const p = { ...base(), badges: [], rounds: [{ c: 22, n: 22, ms: 1200, best: 22 }], daily: { best: 7 }, maxCoins: 600, owned: ['blob', 'a', 'b', 'c', 'd', 'e'] };
+    const ids = g.checkBadges(p).map(b => b.id);
+    expect(ids).toEqual(expect.arrayContaining(['day3', 'day7', 'combo20', 'flawless', 'lightning', 'stars500', 'shop5']));
+    expect(ids).not.toContain('day10'); expect(ids).not.toContain('stars2000'); expect(ids).not.toContain('shop10');
+  });
+  it('rounds badges: 25 and 50', () => {
+    const p = { ...base(), badges: [], rounds: Array.from({ length: 25 }, () => ({ c: 5, n: 8, ms: 3000 })) };
+    const ids = g.checkBadges(p).map(b => b.id); expect(ids).toContain('r25'); expect(ids).not.toContain('r50');
+  });
+  it('a table badge is earned when every fact in that table is known', () => {
+    const facts = {}; for (let b = 1; b <= 12; b++) facts['7,' + b] = known();
+    const ids = g.checkBadges({ ...base(), badges: [], facts }).map(b => b.id); expect(ids).toContain('t7'); expect(ids).not.toContain('t8');
+  });
+  it('every badge has a style that renders', () => { for (const b of g.BADGES) expect(g.medal(b, true, 64)).toContain('<svg'); });
   it('badge ids are unique', () => { const ids = g.BADGES.map(b => b.id); expect(new Set(ids).size).toBe(ids.length); });
 });

@@ -1144,8 +1144,32 @@ const BADGES=[
   {id:'shop1',  name:'Shopper',      desc:'Buy something in the shop',     mark:'1',  test:p=>shopCount(p)>=1},
   {id:'moonland',name:'Moon landing',desc:'Reach the Moon rank',           mark:'☾',  test:p=>tierIndex(statusSecs(p))>=5},
   {id:'streak5',name:'Streak star',   desc:'Play 5 days in a row',          mark:'5',  test:p=>((p.daily&&p.daily.best)||0)>=5},
-  {id:'master', name:'Times tables master',desc:'Know every times table quickly',mark:'12×',test:p=>ALL.every(t=>knowsTable(p,t))}
+  {id:'master', name:'Times tables master',desc:'Know every times table quickly',mark:'12×',test:p=>ALL.every(t=>knowsTable(p,t))},
+  // rounds and streaks
+  {id:'r25',    name:'Dedicated',    desc:'Finish 25 rounds',              mark:'25', test:p=>p.rounds.length>=25},
+  {id:'r50',    name:'Marathon',     desc:'Finish 50 rounds',              mark:'50', test:p=>p.rounds.length>=50},
+  {id:'day3',   name:'Hat-trick',    desc:'Play 3 days in a row',          mark:'3',  test:p=>bestDays(p)>=3},
+  {id:'day7',   name:'Week warrior', desc:'Play 7 days in a row',          mark:'7',  test:p=>bestDays(p)>=7},
+  {id:'day10',  name:'Ten-day titan',desc:'Play 10 days in a row',         mark:'10', test:p=>bestDays(p)>=10},
+  // skill
+  {id:'combo20',name:'Unstoppable',  desc:'Get 20 right in a row',         mark:'20', test:p=>p.rounds.some(r=>(r.best||0)>=20)},
+  {id:'flawless',name:'Flawless',    desc:'20 or more right, no mistakes', mark:'★',  test:p=>p.rounds.some(r=>r.c>=20&&r.c===r.n)},
+  {id:'lightning',name:'Lightning',  desc:'Under 1.5 seconds per question',mark:'1.5',test:p=>p.rounds.some(r=>r.n>=8&&r.c>0&&r.ms<1500)},
+  {id:'right300',name:'Triple century',desc:'300 right answers in total',  mark:'300',test:p=>totalRight(p)>=300},
+  // shop and stars
+  {id:'shop5',  name:'Collector',    desc:'Own 5 things from the shop',    mark:'5',  test:p=>shopCount(p)>=5},
+  {id:'shop10', name:'Big spender',  desc:'Own 10 things from the shop',   mark:'10', test:p=>shopCount(p)>=10},
+  {id:'stars500',name:'Star saver',  desc:'Earn 500 stars in total',       mark:'500',test:p=>(p.maxCoins||0)>=500},
+  {id:'stars2000',name:'Star hoarder',desc:'Earn 2,000 stars in total',    mark:'2k', test:p=>(p.maxCoins||0)>=2000},
+  // ranks
+  {id:'orbit',  name:'In orbit',     desc:'Reach the Orbit rank',          mark:'O',  test:p=>tierIndex(statusSecs(p))>=3},
+  {id:'mars',   name:'Mars mission', desc:'Reach the Mars rank',           mark:'M',  test:p=>tierIndex(statusSecs(p))>=6},
+  {id:'galaxy', name:'Galaxy brain', desc:'Reach the Galaxy rank',         mark:'G',  test:p=>tierIndex(statusSecs(p))>=9},
+  // one per times table (only shown for tables in play)
+  ...[2,3,4,5,6,7,8,9,10,11,12].map(t=>({id:'t'+t,table:t,name:`Master of ${t}s`,desc:`Know the ${t} times table quickly`,mark:t+'×',test:p=>knowsTable(p,t)}))
 ];
+function bestDays(p){return (p.daily&&p.daily.best)||0}
+function activeBadges(){return BADGES.filter(b=>!b.table||ALL.includes(b.table))}
 function checkBadges(p){
   if(!p.badges){p.badges=BADGES.filter(b=>b.test(p)).map(b=>b.id);return []} // existing players: award quietly once
   const fresh=BADGES.filter(b=>!p.badges.includes(b.id)&&b.test(p));fresh.forEach(b=>p.badges.push(b.id));return fresh;
@@ -1165,7 +1189,19 @@ const BSTYLE={
   century: {c:['#FFD15C','#C27A00'],shape:'burst', icon:'text'},
   moonland:{c:['#C9D6FF','#5B6BC9'],shape:'circle',icon:'moon'},
   master:  {c:['#FFE45C','#C27A00'],shape:'star',  icon:'text'},
-  streak5: {c:['#FFB347','#E86A10'],shape:'burst', icon:'sun'}
+  streak5: {c:['#FFB347','#E86A10'],shape:'burst', icon:'sun'},
+  r25:     {c:['#5CF0C8','#12A98A'],shape:'burst', icon:'text'},
+  day10:   {c:['#FF7A45','#D92B2B'],shape:'burst', icon:'sun'},
+  combo20: {c:['#FF5A5F','#B3122B'],shape:'burst', icon:'flame'},
+  flawless:{c:['#FFF08A','#E0A21A'],shape:'shield',icon:'star'},
+  lightning:{c:['#7DE8FF','#1D7BE0'],shape:'star', icon:'bolt'},
+  right300:{c:['#FFB347','#B85A00'],shape:'shield',icon:'text'},
+  shop5:   {c:['#FF9BD2','#C2207A'],shape:'circle',icon:'bag'},
+  stars500:{c:['#FFE45C','#E0A21A'],shape:'circle',icon:'star'},
+  stars2000:{c:['#FFD15C','#C27A00'],shape:'star', icon:'gem'},
+  orbit:   {c:['#8FD3FF','#2F6FD1'],shape:'circle',icon:'planet'},
+  mars:    {c:['#FF9A6B','#C4472B'],shape:'circle',icon:'planet'},
+  galaxy:  {c:['#C79BFF','#5B2FC9'],shape:'star',  icon:'alien'}
 };
 const MHUES=['#FF5A5F','#FF8A3D','#FFC23C','#7CD44A','#22C3A6','#3DB8FF','#4D7BFF','#8A5CFF','#C45CFF','#FF5CC8','#FF6F91'];
 function bstyle(b){if(BSTYLE[b.id])return BSTYLE[b.id];const i=ALL.indexOf(+String(b.id).slice(1));const h=MHUES[(i<0?0:i)%MHUES.length];return {c:[h,h],shape:'hex',icon:'text',mix:true}}
@@ -1190,6 +1226,7 @@ function medal(b,on,size){
     bag:`<path d="M27 36 Q27 29 32 29 Q37 29 37 36" fill="none" stroke="${ink}" stroke-width="2.6"/><path d="M23 35 H41 L39.5 55 H24.5Z" ${I}/><path d="${poly(5,4.5,2,0).replace(/(\d+\.\d) (\d+\.\d)/g,(m,x,y)=>(+x).toFixed(1)+' '+(+y+3).toFixed(1))}" fill="${c2}"/>`,
     gem:`<path d="M24 36 L28 30 H36 L40 36 L32 54Z" ${I}/><path d="M24 36 H40 M28 30 L30.5 36 L32 54 L33.5 36 L36 30" fill="none" stroke="${edge}" stroke-width="1.1"/>`,
     alien:`<path d="M32 28 C42 28 44 36 42 42 C40 50 35 55 32 55 C29 55 24 50 22 42 C20 36 22 28 32 28Z" ${I}/><path d="M25 40 Q28 38 30.5 43 Q27 45 25 40Z M39 40 Q36 38 33.5 43 Q37 45 39 40Z" fill="${'#141626'}"/>`,
+    planet:`<circle cx="32" cy="42" r="10" ${I}/><path d="M18 47 Q32 55 46 37" fill="none" stroke="${c2}" stroke-width="3.2" stroke-linecap="round"/><path d="M18 47 Q32 55 46 37" fill="none" stroke="${ink}" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>`,
     moon:`<path d="M36 28 A14 14 0 1 0 44 50 A11 11 0 1 1 36 28Z" ${I}/><path d="M24 45 V31" stroke="${ink}" stroke-width="1.8"/><path d="M24 31 H31 L29 34 L31 37 H24Z" fill="${'#FF5A5F'}" stroke="${edge}" stroke-width="1"/>`,
     text:`<text x="32" y="${b.mark.length>2?47:49}" text-anchor="middle" font-family="Fredoka,Arial,sans-serif" font-weight="800" font-size="${b.mark.length>2?14:b.mark.length>1?17:21}" fill="${ink}" stroke="${edge}" stroke-width="2.2" paint-order="stroke">${b.mark}</text>`
   };
@@ -1204,11 +1241,17 @@ function medal(b,on,size){
     ${on?`<path d="M52 16l1.6 3.6 3.6 1.6-3.6 1.6-1.6 3.6-1.6-3.6-3.6-1.6 3.6-1.6z" fill="#FFFFFF"/><path d="M10 54l1.1 2.4 2.4 1.1-2.4 1.1-1.1 2.4-1.1-2.4-2.4-1.1 2.4-1.1z" fill="#FFFFFF" opacity=".9"/>`:`<circle cx="49" cy="61" r="7.5" fill="#8A94A8" stroke="#FFFFFF" stroke-width="1.6"/><rect x="45.5" y="60" width="7" height="5.5" rx="1.2" fill="#FFFFFF"/><path d="M46.8 60 V58.2 a2.2 2.2 0 0 1 4.4 0 V60" fill="none" stroke="#FFFFFF" stroke-width="1.4"/>`}
   </svg>`.replace(/\n\s*/g,'');
 }
-const BPROG={streak5:p=>[(p.daily&&p.daily.best)||0,5],r10:p=>[p.rounds.length,10],century:p=>[totalRight(p),100],master:p=>[ALL.filter(t=>knowsTable(p,t)).length,ALL.length]};
+const BPROG={streak5:p=>[bestDays(p),5],day3:p=>[bestDays(p),3],day7:p=>[bestDays(p),7],day10:p=>[bestDays(p),10],
+  r10:p=>[p.rounds.length,10],r25:p=>[p.rounds.length,25],r50:p=>[p.rounds.length,50],
+  century:p=>[totalRight(p),100],right300:p=>[totalRight(p),300],
+  shop5:p=>[shopCount(p),5],shop10:p=>[shopCount(p),10],stars500:p=>[p.maxCoins||0,500],stars2000:p=>[p.maxCoins||0,2000],
+  master:p=>[ALL.filter(t=>knowsTable(p,t)).length,ALL.length]};
+ALL_TABLES_PROG();
+function ALL_TABLES_PROG(){[2,3,4,5,6,7,8,9,10,11,12].forEach(t=>{BPROG['t'+t]=p=>[Array.from({length:12},(_,i)=>level(p.facts[t+','+(i+1)])>=3).filter(Boolean).length,12]})}
 function renderBadges(){
-  const p=P();checkBadges(p);const n=p.badges.length;
-  $('badgeCount').textContent=`${n} of ${BADGES.length} earned`;
-  $('badgeGrid').innerHTML=BADGES.map(b=>{const on=p.badges.includes(b.id),st=bstyle(b);
+  const p=P();checkBadges(p);const list=activeBadges(),n=list.filter(b=>p.badges.includes(b.id)).length;
+  $('badgeCount').textContent=`${n} of ${list.length} earned`;
+  $('badgeGrid').innerHTML=list.map(b=>{const on=p.badges.includes(b.id),st=bstyle(b);
     let prog='';if(!on&&BPROG[b.id]){const [c,m]=BPROG[b.id](p);prog=`<span class="bprog" aria-label="${Math.min(c,m)} of ${m}"><i style="width:${Math.round(Math.min(1,c/m)*100)}%;background:${st.c[1]}"></i></span><span class="bnum num">${Math.min(c,m)} / ${m}</span>`}
     return `<div class="badge ${on?'on':''}" style="--bc:${st.c[0]};--bc2:${st.c[1]}">${medal(b,on,64)}<b>${b.name}</b><span class="muted">${b.desc}</span>${prog}</div>`}).join('');
 }
@@ -2075,7 +2118,7 @@ export const __test = {
   level, weakWeight, statusSecs, tierIndex, pb, tableScore, weekStart, dayKey, dayStart, weekKey, missedSchoolDays,
   streakInfo, bumpStreak, restoreStreak, STREAK_PRICE, STREAK_BUYBACK_DAYS, isSchoolDay, streakFromRounds, streakHTML, nextSchoolDay, scoreRound, gameStars, roundStars, boardStars, migrateStars, fixPlayer, newPlayerData,
   applySettings, applyState, csvCell, esc, med, acc, pick, makeQ, afterAnswer, challengeShare, facts, grewFact, newFactWeight,
-  kidSettingsHTML, checkBadges, BADGES, record, knowsTable, focusOf, weekAcc, trickyFacts, goalBoost, spaceName, TIERS, ORDER,
+  kidSettingsHTML, checkBadges, BADGES, medal, activeBadges, record, knowsTable, focusOf, weekAcc, trickyFacts, goalBoost, spaceName, TIERS, ORDER,
   setTab, progressData, renderProgress, renderCompBox, renderMinBox, setComps(v) { COMPS = v; }, renderBoard, setBoardScope(v) { boardScope = v; },
   get S() { return S; }, get ALL() { return ALL; }, get G() { return G; },
   rowsFromPlayers, pSeries,
