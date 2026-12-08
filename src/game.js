@@ -20,7 +20,20 @@ const SKINS=[
   {id:'robo',rarity:'legendary',name:'Robo-Nav',cost:2500},
   {id:'royal',rarity:'legendary',name:'Galaxy Royal',cost:3500,rank:6},
   {id:'cyber',rarity:'legendary',name:'Cyber Ninja',cost:5000,rank:7},
-  {id:'gcommander',rarity:'legendary',name:'Gold Commander',cost:7500,rank:9}];
+  {id:'gcommander',rarity:'legendary',name:'Gold Commander',cost:7500,rank:9},
+  // more astronauts
+  {id:'scout',rarity:'common',name:'Star Scout',cost:200},
+  {id:'rosy',rarity:'common',name:'Rosy Rover',cost:250},
+  {id:'bluenav',rarity:'common',name:'Blue Navigator',cost:300},
+  {id:'ranger',rarity:'rare',name:'Jungle Ranger',cost:450},
+  {id:'redrocket',rarity:'rare',name:'Red Rocket',cost:550},
+  {id:'frost',rarity:'rare',name:'Frost Rider',cost:650},
+  {id:'supernova',rarity:'epic',name:'Supernova',cost:1400},
+  {id:'magma',rarity:'epic',name:'Magma Miner',cost:1600},
+  {id:'aurora',rarity:'epic',name:'Aurora',cost:1800},
+  {id:'voidwalker',rarity:'legendary',name:'Void Walker',cost:5500,rank:8},
+  {id:'phoenix',rarity:'legendary',name:'Phoenix Pilot',cost:6000,rank:8},
+  {id:'diamond',rarity:'legendary',name:'Diamond Captain',cost:9000,rank:9}];
 const RSTARS={common:'',rare:'★',epic:'★★',legendary:'★★★'};
 const RARITY={common:{name:'Common',r1:'#B9C2D2',r2:'#6B778C'},rare:{name:'Rare',r1:'#5EC2FF',r2:'#1F5FCC'},epic:{name:'Epic',r1:'#C98BFF',r2:'#6A2FC2'},legendary:{name:'Legendary',r1:'#FFC266',r2:'#D9600F'}};
 
@@ -274,7 +287,19 @@ Object.assign(LOOK,{
   alien:    {skin:'#7BE07B',hair:'#7BE07B',suit:'#2B2F45',panel:'#7BE07B',boot:'#16182A',visor:'clear'},
   solar:    {suit:'#FF8A3D',panel:'#FFE45C',boot:'#8C2E0A',visor:'gold',comet:true,sparkle:true},
   cyber:    {suit:'#141626',panel:'#3BFF9E',boot:'#0A0B14',visor:'dark',sparkle:true},
-  gcommander:{skin:'#8D5A3B',hair:'#1E1E28',suit:'#FFD15C',panel:'#3DE0FF',boot:'#8A5A00',visor:'clear',elite:true,crest:'crown2',cape:'#1F2A6B'}
+  gcommander:{skin:'#8D5A3B',hair:'#1E1E28',suit:'#FFD15C',panel:'#3DE0FF',boot:'#8A5A00',visor:'clear',elite:true,crest:'crown2',cape:'#1F2A6B'},
+  scout:    {skin:'#C68642',hair:'#2A1A12',suit:'#FFF3B0',panel:'#FF8A3D',boot:'#8C5A1E',visor:'clear'},
+  rosy:     {skin:'#F2C9A0',hair:'#C2507A',suit:'#FFE0EC',panel:'#FF5CC8',boot:'#6B2A55',visor:'clear'},
+  bluenav:  {skin:'#E0B088',hair:'#F2C94C',suit:'#DCEBFF',panel:'#2563EB',boot:'#1B2F6B',visor:'clear'},
+  ranger:   {skin:'#A86B45',hair:'#1E1E28',suit:'#3C7A3E',panel:'#FFD447',boot:'#1F3D21',visor:'gold'},
+  redrocket:{suit:'#C8343A',panel:'#FFFFFF',boot:'#5A1218',visor:'dark',stars:true},
+  frost:    {skin:'#8D5A3B',hair:'#E6F8FF',suit:'#E6F8FF',panel:'#7DE8FF',boot:'#7BA6C9',visor:'clear',flake:true},
+  supernova:{skin:'#F5D3B5',hair:'#FF5CC8',suit:'#2A1A5E',panel:'#FF5CC8',boot:'#14083A',visor:'pink',comet:true,sparkle:true},
+  magma:    {suit:'#2A1A1A',panel:'#FF7A1A',boot:'#7A2A0A',visor:'gold',sparkle:true},
+  aurora:   {skin:'#D9A274',hair:'#6EF2C1',suit:'#0F6B4A',panel:'#6EF2C1',boot:'#06382A',visor:'clear',flake:true,cape:'#1B1D4B'},
+  voidwalker:{suit:'#14183A',panel:'#8A5CFF',boot:'#07081A',visor:'dark',sparkle:true,cape:'#8A5CFF',comet:true},
+  phoenix:  {skin:'#7A4A2E',hair:'#FFE45C',suit:'#FF5A1A',panel:'#FFE45C',boot:'#7A1A0A',visor:'clear',sparkle:true,comet:true,cape:'#B3122B'},
+  diamond:  {skin:'#F5D3B5',hair:'#1E1E28',suit:'#E6F8FF',panel:'#3DE0FF',boot:'#2F6FD1',visor:'clear',elite:true,metal:'#BFEFFF',metal2:'#2F6FD1',crest:'crown2',cape:'#2F6FD1'}
 });
 // every shelf runs Common -> Legendary, cheapest first
 {const RO={common:0,rare:1,epic:2,legendary:3};[SKINS,ROCKETS].forEach(a=>a.sort((x,y)=>RO[x.rarity]-RO[y.rarity]||x.cost-y.cost))}
@@ -2191,7 +2216,7 @@ export const __test = {
   level, weakWeight, statusSecs, tierIndex, pb, tableScore, weekStart, dayKey, dayStart, weekKey, missedSchoolDays,
   streakInfo, bumpStreak, restoreStreak, STREAK_PRICE, STREAK_BUYBACK_DAYS, isSchoolDay, streakFromRounds, streakHTML, nextSchoolDay, scoreRound, gameStars, roundStars, boardStars, migrateStars, fixPlayer, newPlayerData,
   applySettings, applyState, csvCell, esc, med, acc, pick, makeQ, afterAnswer, challengeShare, facts, grewFact, newFactWeight,
-  finishRound, renderTop, renderShop, setShopTab(v){shopTab=v}, rocketSVG, ROCKETS, checkBadges, BADGES, medal, activeBadges, record, knowsTable, focusOf, weekAcc, trickyFacts, goalBoost, spaceName, TIERS, ORDER,
+  finishRound, renderTop, renderShop, setShopTab(v){shopTab=v}, avatar, SKINS, rocketSVG, ROCKETS, checkBadges, BADGES, medal, activeBadges, record, knowsTable, focusOf, weekAcc, trickyFacts, goalBoost, spaceName, TIERS, ORDER,
   setTab, progressData, renderProgress, renderCompBox, renderMinBox, setComps(v) { COMPS = v; }, renderBoard, setBoardScope(v) { boardScope = v; },
   get S() { return S; }, get ALL() { return ALL; }, get G() { return G; },
   rowsFromPlayers, pSeries,
