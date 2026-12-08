@@ -146,6 +146,12 @@ function avatar(id,size){
     const G1=L.metal||'#FFE27A',G2=L.metal2||'#C98A00';
     g+=`<defs><radialGradient id="halo-${id}"><stop offset="0" stop-color="${N}" stop-opacity=".45"/><stop offset=".55" stop-color="#FFD15C" stop-opacity=".18"/><stop offset="1" stop-color="#FFD15C" stop-opacity="0"/></radialGradient><linearGradient id="wing-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${G1}"/><stop offset="1" stop-color="${G2}"/></linearGradient></defs>`;
     g+=`<circle cx="50" cy="44" r="50" fill="url(#halo-${id})"/><circle cx="50" cy="20" r="30" fill="none" stroke="${N}" stroke-width="1" opacity=".35" stroke-dasharray="3 5"/>`;
+    if(L.ultra){ // the very top: light rays, a huge halo and floating diamonds
+      let rays='';for(let k=0;k<14;k++){const a=k*Math.PI*2/14,a2=a+.11,r=78;rays+=`M50 40 L${(50+r*Math.cos(a)).toFixed(1)} ${(40+r*Math.sin(a)).toFixed(1)} L${(50+r*Math.cos(a2)).toFixed(1)} ${(40+r*Math.sin(a2)).toFixed(1)}Z `}
+      g+=`<path d="${rays}" fill="#FFFFFF" opacity=".22"/><circle cx="50" cy="40" r="46" fill="none" stroke="#FFFFFF" stroke-width="2.4" opacity=".55"/><circle cx="50" cy="40" r="56" fill="none" stroke="${N}" stroke-width="1.6" stroke-dasharray="4 5" opacity=".7"/>`;
+      const gem=(x,y,r,c)=>`<path d="M${x} ${y-r} L${x+r*.8} ${y} L${x} ${y+r} L${x-r*.8} ${y}Z" fill="${c}" stroke="${OUT}" stroke-width="1.4" stroke-linejoin="round"/><path d="M${x-r*.8} ${y} H${x+r*.8}" stroke="#FFFFFF" stroke-width="1" opacity=".8"/>`;
+      g+=gem(-6,20,7,'#7DE8FF')+gem(106,22,7,'#C79BFF')+gem(-2,80,6,'#FFFFFF')+gem(102,82,6,'#7DE8FF')+gem(50,-24,6,'#FFFFFF');
+    }
     if(L.aura){ // top tier: a second, bigger pair of wings and an orbiting ring behind the first
       g+=`<path d="M28 40 L-12 6 L0 36 L-16 48 L2 54 L-10 70 L24 62Z M72 40 L112 6 L100 36 L116 48 L98 54 L110 70 L76 62Z" fill="url(#wing-${id})" opacity=".6" ${o}/>`;
       g+=`<ellipse cx="50" cy="58" rx="60" ry="15" fill="none" stroke="${N}" stroke-width="3.4" opacity=".28"/><ellipse cx="50" cy="58" rx="60" ry="15" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="2 7" stroke-linecap="round"/>`;
@@ -291,7 +297,7 @@ function rocketSVG(id,w){
 Object.assign(LOOK,{
   alien:    {skin:'#7BE07B',hair:'#7BE07B',suit:'#2B2F45',panel:'#7BE07B',boot:'#16182A',visor:'clear'},
   solar:    {suit:'#FF8A3D',panel:'#FFE45C',boot:'#8C2E0A',visor:'gold',comet:true,sparkle:true},
-  cyber:    {suit:'#141626',panel:'#3BFF9E',boot:'#0A0B14',visor:'dark',sparkle:true,elite:true,nowings:true,metal:'#7DFFC4',metal2:'#0F8A5A',crest:'crown2',cape:'#0A3D2A'},
+  cyber:    {suit:'#141626',panel:'#3BFF9E',boot:'#0A0B14',visor:'dark',sparkle:true,comet:true,cape:'#0A3D2A',crest:'antenna'},
   gcommander:{skin:'#8D5A3B',hair:'#1E1E28',suit:'#FFD15C',panel:'#3DE0FF',boot:'#8A5A00',visor:'clear',elite:true,crest:'crown2',cape:'#1F2A6B'},
   scout:    {skin:'#C68642',hair:'#2A1A12',suit:'#FFF3B0',panel:'#FF8A3D',boot:'#8C5A1E',visor:'clear'},
   rosy:     {skin:'#F2C9A0',hair:'#C2507A',suit:'#FFE0EC',panel:'#FF5CC8',boot:'#6B2A55',visor:'clear'},
@@ -304,7 +310,7 @@ Object.assign(LOOK,{
   aurora:   {skin:'#D9A274',hair:'#6EF2C1',suit:'#0F6B4A',panel:'#6EF2C1',boot:'#06382A',visor:'clear',flake:true,cape:'#1B1D4B'},
   voidwalker:{suit:'#14183A',panel:'#8A5CFF',boot:'#07081A',visor:'dark',sparkle:true,comet:true,elite:true,nowings:true,metal:'#C79BFF',metal2:'#4B23A8',crest:'crown2',cape:'#4B23A8'},
   phoenix:  {skin:'#7A4A2E',hair:'#FFE45C',suit:'#FF5A1A',panel:'#FFE45C',boot:'#7A1A0A',visor:'clear',sparkle:true,comet:true,elite:true,nowings:true,metal:'#FFD15C',metal2:'#D9600F',crest:'crown2',cape:'#B3122B'},
-  diamond:  {skin:'#F5D3B5',hair:'#1E1E28',suit:'#E6F8FF',panel:'#3DE0FF',boot:'#2F6FD1',visor:'clear',elite:true,aura:true,metal:'#BFEFFF',metal2:'#2F6FD1',crest:'crown2',cape:'#2F6FD1'}
+  diamond:  {skin:'#F5D3B5',hair:'#1E1E28',suit:'#E6F8FF',panel:'#3DE0FF',boot:'#2F6FD1',visor:'clear',elite:true,aura:true,ultra:true,metal:'#BFEFFF',metal2:'#2F6FD1',crest:'crown2',cape:'#2F6FD1'}
 });
 // every shelf runs Common -> Legendary, cheapest first
 {const RO={common:0,rare:1,epic:2,legendary:3};[SKINS,ROCKETS].forEach(a=>a.sort((x,y)=>RO[x.rarity]-RO[y.rarity]||x.cost-y.cost))}
