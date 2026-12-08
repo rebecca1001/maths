@@ -945,3 +945,19 @@ body.modalopen{overflow:hidden}
 .toplevel .lvlnum b{font-size:1.15rem}
 .toplevel .lvlbar{flex:1 1 auto;min-width:40px;height:14px}
 @media (max-width:640px){.toplevel{padding:6px 12px;gap:8px}}
+
+/* shop rarity hierarchy: each tier gets its own header band and a frame that gets louder as it gets rarer */
+.rhead{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 14px;border-radius:12px;color:#fff;font-family:var(--display);font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(90deg,var(--r2),var(--r1));text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.rhead:first-child{margin-top:0}
+.rhead span{font-size:.8rem;font-weight:800;letter-spacing:.04em;opacity:.95}
+.rhead .rst{letter-spacing:.1em}
+.rh-common{background:linear-gradient(90deg,#8A94A8,#B9C2D2)}
+.rar-common{border-width:2px}
+.rar-rare{border-width:3px;box-shadow:0 0 0 1px color-mix(in srgb,var(--r1) 60%,transparent),0 6px 14px -8px var(--r2)}
+.rar-epic{border-width:4px;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--r1),0 10px 22px -8px var(--r2)}
+.rar-epic .art{background:radial-gradient(circle at 50% 38%,var(--r1),var(--r2) 70%)}
+.rar-legendary{position:relative;border-width:4px;border-color:var(--r1);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--r2),0 0 22px 2px color-mix(in srgb,var(--r1) 75%,transparent)}
+.rar-legendary::after{content:"";position:absolute;inset:-30% auto -30% -60%;width:35%;transform:rotate(20deg);pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:bshine 4.5s ease-in-out infinite}
+.rar-legendary .rib{background:linear-gradient(135deg,var(--r1),var(--r2));color:#fff}
+.rar-epic .rib{background:rgba(60,20,110,.55)}
+@media (prefers-reduced-motion:reduce){.rar-legendary::after{animation:none;display:none}}

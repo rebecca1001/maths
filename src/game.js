@@ -21,6 +21,7 @@ const SKINS=[
   {id:'royal',rarity:'legendary',name:'Galaxy Royal',cost:3500,rank:6},
   {id:'cyber',rarity:'legendary',name:'Cyber Ninja',cost:5000,rank:7},
   {id:'gcommander',rarity:'legendary',name:'Gold Commander',cost:7500,rank:9}];
+const RSTARS={common:'',rare:'★',epic:'★★',legendary:'★★★'};
 const RARITY={common:{name:'Common',r1:'#B9C2D2',r2:'#6B778C'},rare:{name:'Rare',r1:'#5EC2FF',r2:'#1F5FCC'},epic:{name:'Epic',r1:'#C98BFF',r2:'#6A2FC2'},legendary:{name:'Legendary',r1:'#FFC266',r2:'#D9600F'}};
 
 const $=id=>document.getElementById(id);
@@ -930,15 +931,16 @@ function renderShop(){
     else if(p.coins<it.cost)btn='';
     else btn=`<button class="btn primary" data-buy="${it.id}"><span class="coins" style="font-size:1rem;justify-content:center"><span class="coin"></span>${fmtN(it.cost)}</span></button>`;
     const R=RARITY[it.rarity];
+    const grp=LIST.filter(x=>x.rarity===it.rarity),hdr=idx===0||LIST[idx-1].rarity!==it.rarity?`<div class="rhead rh-${it.rarity}" style="--r1:${R.r1};--r2:${R.r2}"><b>${RSTARS[it.rarity]?`<span class="rst">${RSTARS[it.rarity]}</span> `:''}${R.name}</b><span>${grp.filter(x=>owned.includes(x.id)).length} of ${grp.length}</span></div>`:'';
     // One mystery rule: Legendary items stay hidden until the player has held 60% of the price
     const revealAt=Math.ceil(it.cost*.6);
     // Legendaries stay a mystery until bought: the unboxing pop-up is the big reveal
     if(!has&&it.rarity==='legendary'){
-      return `<div class="item mystery" style="--r1:${R.r1};--r2:${R.r2}"><div class="art"><div class="qmark" aria-hidden="true">?</div><span class="rib">${R.name}</span></div><b>Mystery legendary</b><span class="muted"><span class="coin"></span> ${fmtN(it.cost)} stars${it.rank!=null?' · '+TIERS[it.rank].name+'+':''}</span>${btn}</div>`;
+      return hdr+`<div class="item mystery rar-${it.rarity}" style="--r1:${R.r1};--r2:${R.r2}"><div class="art"><div class="qmark" aria-hidden="true">?</div><span class="rib">${R.name}</span></div><b>Mystery legendary</b><span class="muted"><span class="coin"></span> ${fmtN(it.cost)} stars${it.rank!=null?' · '+TIERS[it.rank].name+'+':''}</span>${btn}</div>`;
     }
     const pic=`<div class="art">${C.pic(it.id)}<span class="rib">${R.name}</span></div>`;
     const price=has?'<span class="muted">Yours</span>':`<span class="muted"><span class="coin"></span> ${fmtN(it.cost)} stars${it.rank!=null?' · '+TIERS[it.rank].name+'+':''}</span>`;
-    return `<div class="item ${on?'on':''} ${has||p.coins>=it.cost?'':'locked'}" style="--r1:${R.r1};--r2:${R.r2}">${pic}<b>${it.name}</b>${price}${btn}</div>`;
+    return hdr+`<div class="item rar-${it.rarity} ${on?'on':''} ${has||p.coins>=it.cost?'':'locked'}" style="--r1:${R.r1};--r2:${R.r2}">${pic}<b>${it.name}</b>${price}${btn}</div>`;
   }).join('');
   renderTop();
 }
@@ -2189,7 +2191,7 @@ export const __test = {
   level, weakWeight, statusSecs, tierIndex, pb, tableScore, weekStart, dayKey, dayStart, weekKey, missedSchoolDays,
   streakInfo, bumpStreak, restoreStreak, STREAK_PRICE, STREAK_BUYBACK_DAYS, isSchoolDay, streakFromRounds, streakHTML, nextSchoolDay, scoreRound, gameStars, roundStars, boardStars, migrateStars, fixPlayer, newPlayerData,
   applySettings, applyState, csvCell, esc, med, acc, pick, makeQ, afterAnswer, challengeShare, facts, grewFact, newFactWeight,
-  finishRound, renderTop, renderShop, rocketSVG, ROCKETS, checkBadges, BADGES, medal, activeBadges, record, knowsTable, focusOf, weekAcc, trickyFacts, goalBoost, spaceName, TIERS, ORDER,
+  finishRound, renderTop, renderShop, setShopTab(v){shopTab=v}, rocketSVG, ROCKETS, checkBadges, BADGES, medal, activeBadges, record, knowsTable, focusOf, weekAcc, trickyFacts, goalBoost, spaceName, TIERS, ORDER,
   setTab, progressData, renderProgress, renderCompBox, renderMinBox, setComps(v) { COMPS = v; }, renderBoard, setBoardScope(v) { boardScope = v; },
   get S() { return S; }, get ALL() { return ALL; }, get G() { return G; },
   rowsFromPlayers, pSeries,
