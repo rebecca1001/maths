@@ -44,7 +44,7 @@ describe('ranks (tiers) from recent round speed', () => {
   it('tierIndex maps seconds to the 10 ranks, Ground to Galaxy', () => {
     expect(g.tierIndex(null)).toBe(-1); expect(g.tierIndex(undefined)).toBe(-1);
     expect(g.tierIndex(30)).toBe(0); expect(g.tierIndex(9)).toBe(1); expect(g.tierIndex(3)).toBe(6); expect(g.tierIndex(2.3)).toBe(7);
-    expect(g.tierIndex(1.5)).toBe(9); expect(g.tierIndex(1.51)).toBe(8); expect(g.tierIndex(0.5)).toBe(9);
+    expect(g.tierIndex(1.75)).toBe(9); expect(g.tierIndex(1.76)).toBe(8); expect(g.tierIndex(2.1)).toBe(8); expect(g.tierIndex(2.5)).toBe(7); expect(g.tierIndex(0.5)).toBe(9);
     expect(g.TIERS.map(t => t.name)).toEqual(['Ground', 'Clouds', 'Space', 'Orbit', 'Station', 'Moon', 'Mars', 'Jupiter', 'Saturn', 'Galaxy']);
   });
   it('tierIndex only ever improves as seconds fall', () => { let prev = -1; for (let s = 12; s >= 0.5; s -= 0.1) { const i = g.tierIndex(s); expect(i).toBeGreaterThanOrEqual(prev); prev = i; } });
