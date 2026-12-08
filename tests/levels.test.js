@@ -14,38 +14,44 @@ describe('school year key', () => {
 });
 
 describe('level curve', () => {
-  it('starts at 60 XP and gets harder at every level', () => {
-    expect(xpToNext(1)).toBe(60);
+  it('starts at 130 XP and never gets easier', () => {
+    expect(xpToNext(1)).toBe(130);
     expect(xpAtLevel(1)).toBe(0);
-    expect(xpAtLevel(2)).toBe(60);
-    for (let l = 1; l < 150; l++) expect(xpToNext(l + 1)).toBeGreaterThan(xpToNext(l));
+    expect(xpAtLevel(2)).toBe(130);
+    for (let l = 1; l < 200; l++) expect(xpToNext(l + 1)).toBeGreaterThanOrEqual(xpToNext(l));
     expect(xpToNext(10)).toBeGreaterThan(xpToNext(1));
-    expect(xpToNext(100)).toBeGreaterThan(20 * xpToNext(10));
+    expect(xpToNext(50)).toBeGreaterThan(xpToNext(10));
+    expect(xpToNext(100)).toBeGreaterThan(xpToNext(50));
+  });
+  it('flattens out: the top levels are not a wall', () => {
+    expect(xpToNext(100)).toBeLessThan(1000);                 // about 12 rounds
+    expect(xpToNext(100)).toBeLessThan(4 * xpToNext(10));
+    expect(xpToNext(100) - xpToNext(75)).toBeLessThan(xpToNext(25) - xpToNext(1)); // rises slower late than early
   });
   it('xpAtLevel agrees with summing xpToNext', () => {
     let sum = 0;
     for (let l = 1; l <= 120; l++) { expect(xpAtLevel(l)).toBe(sum); sum += xpToNext(l); }
   });
-  it('level 2 after one ordinary round', () => {
+  it('the first levels take a couple of rounds, not one', () => {
     const round = XP_GAIN.round + XP_GAIN.correct * 18 + XP_GAIN.firstToday;
-    expect(levelInfo(round).level).toBeGreaterThanOrEqual(2);
+    expect(levelInfo(round).level).toBe(1);
+    expect(levelInfo(2 * round).level).toBeGreaterThanOrEqual(2);
   });
   it('pacing for about 10 rounds a day (~75 XP a round)', () => {
     const perDay = 10 * 75 + XP_GAIN.firstToday;
-    expect(levelInfo(perDay).level).toBeGreaterThanOrEqual(5);      // a good first day
-    expect(levelInfo(perDay).level).toBeLessThanOrEqual(15);
+    expect(levelInfo(perDay).level).toBeGreaterThanOrEqual(4);       // a good first day
+    expect(levelInfo(perDay).level).toBeLessThanOrEqual(7);
     expect(levelInfo(5 * perDay).level).toBeGreaterThan(levelInfo(perDay).level);
-    const L100 = xpAtLevel(100) / perDay;                            // school days to reach level 100
-    expect(L100).toBeGreaterThan(80); expect(L100).toBeLessThan(130);
-    // slows down: levels gained in the first 10 days beat levels gained in days 90 to 100
-    const early = levelInfo(10 * perDay).level - levelInfo(0).level, late = levelInfo(100 * perDay).level - levelInfo(90 * perDay).level;
-    expect(early).toBeGreaterThan(late * 3);
+    const d100 = xpAtLevel(100) / perDay;                            // school days to reach level 100
+    expect(d100).toBeGreaterThan(55); expect(d100).toBeLessThan(90);
+    const early = levelInfo(10 * perDay).level - 1, late = levelInfo(100 * perDay).level - levelInfo(90 * perDay).level;
+    expect(early).toBeGreaterThan(late);                             // still slows down over time
   });
   it('levelInfo reports progress inside a level', () => {
-    expect(levelInfo(0)).toEqual({ level: 1, into: 0, need: 60, frac: 0 });
-    expect(levelInfo(59).level).toBe(1);
-    const x = levelInfo(60 + 31);
-    expect(x.level).toBe(2); expect(x.into).toBe(31); expect(x.need).toBe(xpToNext(2)); expect(x.frac).toBeCloseTo(31 / xpToNext(2));
+    expect(levelInfo(0)).toEqual({ level: 1, into: 0, need: 130, frac: 0 });
+    expect(levelInfo(129).level).toBe(1);
+    const x = levelInfo(130 + 40);
+    expect(x.level).toBe(2); expect(x.into).toBe(40); expect(x.need).toBe(xpToNext(2)); expect(x.frac).toBeCloseTo(40 / xpToNext(2));
   });
   it('is safe with bad input', () => {
     expect(levelInfo(undefined).level).toBe(1);
@@ -82,13 +88,13 @@ describe('settleLevels', () => {
   const now = t(2026, 12, 7);
   it('pays nothing until a level is reached', () => {
     const p = { coins: 10 };
-    addXP(p, 59, now);
+    addXP(p, xpAtLevel(2) - 1, now);
     expect(settleLevels(p, now)).toEqual([]);
     expect(p.coins).toBe(10);
   });
   it('pays each level once, and not again', () => {
     const p = { coins: 0 };
-    addXP(p, 60, now);
+    addXP(p, xpAtLevel(2), now);
     expect(settleLevels(p, now)).toEqual([2]);
     expect(p.coins).toBe(levelReward(2));
     expect(settleLevels(p, now)).toEqual([]);
@@ -103,9 +109,9 @@ describe('settleLevels', () => {
   });
   it('a new year starts over and pays again from level 2', () => {
     const p = { coins: 0 };
-    addXP(p, 200, now); settleLevels(p, now);
+    addXP(p, xpAtLevel(3) + 10, now); settleLevels(p, now);
     const later = t(2027, 9, 10);
-    addXP(p, 60, later);
+    addXP(p, xpAtLevel(2), later);
     expect(settleLevels(p, later)).toEqual([2]);
   });
   it('ignores negative or junk XP', () => {

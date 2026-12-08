@@ -19,12 +19,13 @@ export function schoolYearKey(t = Date.now()) {
   return y + '-' + String((y + 1) % 100).padStart(2, '0');
 }
 
-// XP needed to go from `level` to `level + 1`: 60 at level 1, then 4% more at every level, so it keeps getting
-// harder (about 85 at level 10, 410 at level 50, 2,900 at level 100). Tuned for about 10 rounds a day at
-// ~75 XP a round: several levels in the first day, about one a day by level 50, reaching level 100 in roughly
-// 100 school days. There is no top level; it just keeps getting harder.
-export const XP_BASE = 60, XP_GROWTH = 1.04;
-export const xpToNext = (level) => Math.round(XP_BASE * Math.pow(XP_GROWTH, Math.max(1, Math.floor(level)) - 1));
+// XP needed to go from `level` to `level + 1`, rounded to 5: 130 at level 1, about 270 at level 10, 585 at
+// level 50, 740 at level 75, 880 at level 100. It rises quickly at first and then flattens, so it is always a bit
+// harder than the level before but never a wall. Tuned for about 10 rounds a day at ~75 XP a round:
+// about level 5 on day 1, level 27 after 10 days, level 100 in roughly 70 school days. No top level.
+export const XP_BASE = 130, XP_STEP = 30, XP_POWER = 0.7;
+export const xpToNext = (level) =>
+  Math.round((XP_BASE + XP_STEP * Math.pow(Math.max(1, Math.floor(level)) - 1, XP_POWER)) / 5) * 5;
 
 // Total XP needed to reach a level (level 1 = 0).
 export const xpAtLevel = (level) => {

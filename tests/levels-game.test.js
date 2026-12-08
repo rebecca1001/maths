@@ -58,21 +58,18 @@ describe('levels in the game', () => {
 function require_year() { const d = new Date(); const y = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1; return y + '-' + String((y + 1) % 100).padStart(2, '0'); }
 
 describe('levels and the shop', () => {
-  it('buying a character gives hidden XP and can level the child up', () => {
-    const p = loadPlayer({ coins: 1000 });
-    g.renderShop();
-    const buy = document.querySelector('#shop button[data-buy="mint"]');
-    expect(buy).toBeTruthy();
+  it('buying characters gives hidden XP and eventually levels the child up', () => {
+    const p = loadPlayer({ coins: 3000 });
+    const buyItem = id => { g.renderShop(); const b = document.querySelector(`#shop button[data-buy="${id}"]`); expect(b).toBeTruthy(); b.click(); };
     const coins0 = p.coins;
-    buy.click();
+    buyItem('mint');
     expect(p.owned).toContain('mint');
     expect(p.xp).toBeGreaterThanOrEqual(XP_GAIN.buy);
-    // 50 XP is not yet level 2 (60 needed), so no bonus stars; the price was simply paid
-    expect(p.coins).toBe(coins0 - 150);
-    // a second purchase crosses 60 XP: level 2 is paid on top of the price
-    g.renderShop();
-    document.querySelector('#shop button[data-buy="ninja"]').click();
+    expect(p.coins).toBe(coins0 - 150);                 // 50 XP: no level yet, just the price
+    buyItem('ninja');
+    expect(p.coins).toBe(coins0 - 150 - 400);           // 100 XP: still level 1
+    buyItem('alien');                                    // 150 XP crosses the 130 needed for level 2
     expect(levelInfo(p.xp).level).toBeGreaterThanOrEqual(2);
-    expect(p.coins).toBe(coins0 - 150 - 400 + levelReward(2));
+    expect(p.coins).toBe(coins0 - 150 - 400 - 600 + levelReward(2));
   });
 });
