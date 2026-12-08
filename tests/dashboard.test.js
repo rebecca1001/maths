@@ -166,6 +166,12 @@ describe('screens (demo mode)', () => {
 });
 
 describe('student Top 10', () => {
+  it('the class board lists every classmate with stars, not just 10', () => {
+    const mates = Array.from({ length: 14 }, (_, i) => ({ id: 'm' + i, name: 'Mate ' + i, data: { skin: 'blob', totStars: 100 + i } }));
+    g.applyState({ class: { id: 'c', name: 'Class', settings: {} }, me: { id: 'me', name: 'Comet Fox', data: {}, me_total_stars: 5 }, classmates: mates });
+    const p = g.S.players.me; g.setBoardScope('class'); g.renderBoard(p);
+    expect(document.querySelectorAll('#board .lrow').length).toBeGreaterThan(10);
+  });
   it('class board shows stars only; school board appears on paid plans; no rank outside the top 10', async () => {
     const log = await api.studentLogin('DEMO', '1111'); expect(log.token).toBeTruthy();
     const st = await api.studentState(log.token);
@@ -173,7 +179,7 @@ describe('student Top 10', () => {
     g.applyState(st);
     const p = g.S.players[g.S.current];
     g.setBoardScope('class'); g.renderBoard(p);
-    expect(document.getElementById('boardTitle').textContent).toBe('Top 10 in your class');
+    expect(document.getElementById('boardTitle').textContent).toBe('Your whole class');
     expect(document.getElementById('boardScope').hidden).toBe(false);
     expect(document.querySelector('#board .lhead').textContent).not.toMatch(/Time/);
     expect(document.getElementById('boardMe').textContent).not.toMatch(/#\d/);
@@ -184,7 +190,7 @@ describe('student Top 10', () => {
     // free plan: no school board, back to the class board
     g.applyState({ ...st, school_board: null }); g.renderBoard(p);
     expect(document.getElementById('boardScope').hidden).toBe(true);
-    expect(document.getElementById('boardTitle').textContent).toBe('Top 10 in your class');
+    expect(document.getElementById('boardTitle').textContent).toBe('Your whole class');
   });
 });
 

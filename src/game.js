@@ -550,7 +550,7 @@ function renderHome(){
   $('playTitle').textContent=`Ready, ${p.name}?`;
   {const wb=starBoard(),pos=wb.findIndex(x=>x.p.id===p.id);
    // the rank is only shown inside the Top 10, so nobody sees that they are near the bottom
-   const hpos=HOME&&HOMEBOARD?HOMEBOARD.findIndex(x=>x.id===p.id):-1,top=HOME?30:10,rank=HOME?hpos:pos;
+   const hpos=HOME&&HOMEBOARD?HOMEBOARD.findIndex(x=>x.id===p.id):-1,top=HOME?30:Infinity,rank=HOME?hpos:pos;
    $('playPts').innerHTML=`<span class="coin"></span><b class="num">${fmtN(boardStars(p))}</b> stars${rank>=0&&rank<top?` · <b>#${rank+1}</b>`:''}`;
   }
   renderStreak(p);
@@ -574,12 +574,12 @@ function renderMinBox(p){
 function renderBoard(p){
   if(HOME)return renderHomeBoard(p);
   const mine=boardStars(p),school=boardScope==='school'&&SCHOOLBOARD;
-  $('boardTitle').textContent=S.showBoard?(school?'Top 10 in your school':'Top 10 in your class'):'My stars';
+  $('boardTitle').textContent=S.showBoard?(school?'Top 10 in your school':'Your whole class'):'My stars';
   $('boardScope').hidden=!S.showBoard||!SCHOOLBOARD;
   $('boardScope').querySelectorAll('[data-scope]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===boardScope)));
   if(!S.showBoard){$('board').innerHTML='';$('boardMe').textContent=`You have earned ${fmtN(mine)} stars.`;return}
   const list=school?SCHOOLBOARD.map(x=>({id:x.id,name:x.name,skin:x.skin,sub:x.class,s:x.stars})):starBoard().map(x=>({id:x.p.id,name:x.p.name,skin:x.p.skin,s:x.s}));
-  const rows=list.slice(0,10),inTop=rows.some(x=>x.id===p.id);
+  const rows=school?list.slice(0,10):list,inTop=rows.some(x=>x.id===p.id);
   $('board').classList.add('simple');
   $('board').innerHTML=rows.length?`<div class="lhead"><span></span><span></span><span>Player</span><span>Stars</span></div>`+rows.map((x,i)=>`<div class="lrow r${i+1} ${x.id===p.id?'me':''}"><span class="lpos num">${i+1}</span>${avatar(x.skin,40)}<span class="lnm">${esc(x.name)}${x.id===p.id?' <small>(you)</small>':''}${x.sub?`<small class="lsub">${esc(x.sub)}</small>`:''}</span><span class="lstars"><span class="coin"></span><b class="num">${fmtN(x.s)}</b></span></div>`).join(''):'<p class="muted">No games played this week yet. Be the first!</p>';
   $('boardMe').textContent=inTop?'Every star you earn counts. Keep playing!':mine>0?`You have ${fmtN(mine)} stars. Keep playing to climb into the Top 10!`:'Play a round to get on the board.';
@@ -642,7 +642,7 @@ function syncTab(){
   document.querySelectorAll('.rail [role=tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
   if(tab==='progress'&&!HOME)tab='play';
   $('railProgress').hidden=!HOME;
-  {const lb=document.querySelector('.rail [data-tab=board] span');if(lb)lb.textContent=HOME?'Top 30':'Top 10'}
+  {const lb=document.querySelector('.rail [data-tab=board] span');if(lb)lb.textContent=HOME?'Top 30':'Class'}
   document.querySelectorAll('.rail [role=tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
   ['play','board','progress','badges','shop'].forEach(x=>$('tab-'+x).hidden=x!==tab);
   if(tab==='progress')renderProgress();

@@ -78,9 +78,9 @@ describe('home plan (demo mode)', () => {
     expect($('board').querySelector('.lrow .lnm').textContent).toContain('Player 0');
   });
 
-  it('school students are unchanged: Top 10, no Progress tab', async () => {
+  it('school students: whole-class board, no Progress tab', async () => {
     g.applyState({ class: { id: 'c', name: 'Class', settings: {} }, me: { id: 'me', name: 'Comet Fox', data: {} }, classmates: [] });
     g.renderBoard(g.S.players.me);
-    expect($('boardTitle').textContent).toBe('Top 10 in your class');
+    expect($('boardTitle').textContent).toBe('Your whole class');
   });
 });
